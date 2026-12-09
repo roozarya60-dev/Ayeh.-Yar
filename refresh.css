@@ -1,15 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 
-/* لایه‌ی بازطراحی آیه‌یار: پنل خانه، قلم قرآنی و پیام وضعیت صدا
-   این فایل فقط اضافه می‌کند و هیچ‌کدام از استایل‌های app.css را حذف نمی‌کند. */
-:root {
-  --ink-teal: #102d31;
-  --gold: #edca82;
-}
+:root { --ink-teal: #102d31; --gold: #edca82; }
+
+body:not(.learning-kids) { font-family: Vazirmatn, Tahoma, sans-serif; }
 
 body .quran-text,
-body .kids-quran {
-  font-family: 'Scheherazade New', 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+body .kids-quran,
+body.learning-kids .ar,
+body.learning-kids .word,
+body.learning-kids .letter,
+body.learning-kids .opt {
+  font-family: 'Scheherazade New', Amiri, 'Traditional Arabic', serif;
   font-weight: 600;
   line-height: 1.95;
 }
@@ -19,39 +20,16 @@ body .hero-panel {
   min-height: 300px;
   display: grid;
   align-items: center;
-  background:
-    radial-gradient(ellipse at 14% 8%, #377778 0, transparent 53%),
-    linear-gradient(140deg, #102d31, #143d3d 70%, #234d4a);
+  background: radial-gradient(ellipse at 14% 8%, #377778 0, transparent 53%), linear-gradient(140deg, #102d31, #143d3d 70%, #234d4a);
   border: 1px solid #2a5a5a;
   border-radius: 30px;
   padding-block: clamp(2rem, 5vw, 4.5rem);
 }
-
-body .hero-panel h2 {
-  font-size: clamp(1.8rem, 5.1vw, 3.4rem);
-  line-height: 1.34;
-  letter-spacing: -0.035em;
-}
-
-body .hero-panel .primary-button {
-  background: var(--gold);
-  color: #182e2c;
-  min-height: 46px;
-}
-
-body .hero-panel .secondary-button {
-  min-height: 46px;
-  border: 1px solid #ffffff7a;
-}
-
-body .hero-panel .hero-orbit {
-  opacity: 0.68;
-}
-
-body .hero-panel .hero-orbit-inner {
-  color: #f2d799;
-  font-family: 'Scheherazade New', 'Amiri Quran', serif;
-}
+body .hero-panel h2 { font-size: clamp(1.8rem, 5.1vw, 3.4rem); line-height: 1.34; letter-spacing: -.035em; }
+body .hero-panel .primary-button { background: var(--gold); color: #182e2c; min-height: 46px; }
+body .hero-panel .secondary-button { min-height: 46px; border: 1px solid #ffffff7a; }
+body .hero-panel .hero-orbit { opacity: .68; }
+body .hero-panel .hero-orbit-inner { color: #f2d799; font-family: 'Scheherazade New', Amiri, serif; }
 
 #learning-audio-status {
   position: fixed;
@@ -61,32 +39,157 @@ body .hero-panel .hero-orbit-inner {
   z-index: 100;
   background: #102d31;
   color: #fff9e7;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--gold);
+  padding: .75rem 1rem;
+  border: 1px solid #edca82;
   border-radius: 16px;
   box-shadow: 0 8px 24px #0003;
   text-align: center;
-  font: 600 0.94rem/1.8 Vazirmatn, Tahoma, sans-serif;
+  font: 600 .94rem/1.8 Vazirmatn, Tahoma, sans-serif;
 }
+#learning-audio-status[hidden] { display: none; }
 
-#learning-audio-status[hidden] {
-  display: none;
+body.learning-kids:not(.cb) {
+  --bg: #f6f5ff;
+  --ink: #222247;
+  --card: #fff;
+  background: radial-gradient(ellipse at 4% 0%, #e4dcff 0, transparent 53%), radial-gradient(ellipse at 97% 15%, #c7f4e7 0, transparent 52%), var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
-
-body :focus-visible {
-  outline: 3px solid #7756ce;
-  outline-offset: 2px;
+.learning-kids .kids-intro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  border-radius: 28px;
+  padding: 1.2rem;
+  background: #35286c;
+  color: #fff5de;
+  box-shadow: 0 10px 24px #37236620;
 }
+.learning-kids .kids-intro p,
+.learning-kids .kids-intro h1 { margin: 0; }
+.learning-kids .kids-intro small { color: #e4dafe; }
+.learning-kids .kids-mascot {
+  font-size: 2.3rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 44% 56% 55% 45%;
+  background: #d6f7b6;
+  animation: sprout-in .6s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes sprout-in {
+  from { opacity: 0; transform: translateY(12px) rotate(-14deg) scale(.85); }
+  to { opacity: 1; transform: none; }
+}
+.learning-kids .tile {
+  font-size: clamp(.92rem, 3.8vw, 1.12rem);
+  min-height: 104px;
+  justify-content: center;
+  border-radius: 22px;
+  padding: .7rem .4rem;
+  text-wrap: balance;
+}
+.learning-kids:not(.cb) :is(.tile, .btn, .step).g { background: #bbf0da; color: #134339; }
+.learning-kids:not(.cb) :is(.tile, .btn, .step).s { background: #c6e6fd; color: #253b61; }
+.learning-kids:not(.cb) :is(.tile, .btn, .step).p { background: #ded2ff; color: #37255c; }
+.learning-kids:not(.cb) :is(.tile, .btn, .step).c { background: #ffd5de; color: #6b253a; }
+.learning-kids:not(.cb) :is(.tile, .btn, .step).y { background: #ffe6a1; color: #573a05; }
+.learning-kids:not(.cb) .step[disabled] { opacity: .48; }
+.learning-kids:not(.cb) .syl { background: #5b439e; border: 0; min-height: 46px; min-width: 44px; line-height: 1.8; }
+.learning-kids .word { min-height: 48px; }
+.learning-kids #vs .word.on { box-shadow: 0 0 0 2px #5b439e; }
+.learning-kids .top button.chip,
+.learning-kids .tabs button.chip { min-height: 44px; min-width: 44px; }
+body :focus-visible { outline: 3px solid #7756ce; outline-offset: 2px; }
 
 @media (max-width: 640px) {
-  body .hero-panel .hero-orbit {
-    opacity: 0.18;
+  body .hero-panel .hero-orbit { opacity: .18; }
+  .learning-kids .kids-intro { padding: .9rem; }
+}
+@media (prefers-color-scheme: dark) {
+  body.learning-kids:not(.cb) {
+    --bg: #17162b;
+    --ink: #f5edff;
+    --card: #292543;
+    background: radial-gradient(ellipse at 7% 0%, #35285b 0, transparent 58%), var(--bg);
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  body .hero-panel *,
-  body .kids-quran {
-    animation: none;
-  }
+  .learning-kids .kids-mascot { animation: none; }
+}
+
+.story-banner {
+  background: radial-gradient(ellipse at 12% 0%, #594e8c, transparent 69%), #25254b;
+  color: #fff5e1;
+  padding: 1.5rem;
+  border-radius: 26px;
+}
+.story-banner span,
+.story-label { font-weight: 800; font-size: .81rem; }
+.story-banner span { color: #f6d491; }
+.story-banner h2 { font-size: clamp(1.5rem, 6vw, 2.45rem); font-weight: 850; margin: .24em 0; }
+.story-banner p { color: #f0eaff; }
+.story-cover { min-height: 105px; }
+.story-stage {
+  position: relative;
+  overflow: hidden;
+  background: #161a38;
+  border-radius: 25px;
+  box-shadow: 0 10px 26px #26214e33;
+  isolation: isolate;
+  direction: rtl;
+}
+.story-frame { animation: story-enter .44s ease-out both; }
+.story-frame .ay-scene { border-radius: 0; display: block; width: 100%; height: auto; }
+.story-stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 28px 5px #17173746;
+}
+.story-count,
+.story-motion {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 .7rem;
+  background: #17192fe8;
+  border: 1px solid #fff7;
+  color: #fff;
+  border-radius: 30px;
+  font-size: .8rem;
+  font-weight: 750;
+  box-sizing: border-box;
+}
+.story-count { inset: 10px 10px auto auto; }
+.story-motion { inset: auto auto 10px 10px; cursor: pointer; }
+.story-still * { animation-play-state: paused !important; }
+.story-still .story-frame { animation: none !important; }
+.story-steps { display: flex; flex-wrap: wrap; gap: .5rem; }
+.story-steps button {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid #b7addb;
+  background: #f0ebff;
+  color: #342366;
+  font-weight: 800;
+  cursor: pointer;
+}
+.story-steps button[aria-current=step] { background: #39266a; color: #fff; border-color: #39266a; }
+.story-label { display: block; color: #503684; margin-bottom: .35rem; }
+@keyframes story-enter {
+  from { opacity: .55; transform: scale(1.035); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-stage * { animation: none !important; }
+  .story-cover { transition: none !important; }
 }
