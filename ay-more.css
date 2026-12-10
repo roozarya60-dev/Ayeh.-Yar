@@ -1,0 +1,53 @@
+/* آیه‌یار — استایل امکانات تازه */
+.aymw-toast{position:fixed;z-index:2147483000;inset-inline:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));
+  max-width:420px;margin:auto;padding:11px 15px;border-radius:16px;background:#0f766e;color:#fff;
+  font:700 .84rem Vazirmatn,Tahoma,sans-serif;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+.aymw-toast.on{opacity:1;transform:none}
+
+/* کلمه‌های قابل لمس */
+.ayp-ar .aymw{cursor:pointer;border-radius:6px;padding:0 1px;transition:background .15s,color .15s}
+.ayp-ar .aymw:active,.ayp-ar .aymw:hover{background:#d1fae5;color:#0f766e}
+.aymw-pop{position:absolute;z-index:2147483200;width:240px;padding:12px 34px 12px 13px;border-radius:16px;
+  background:#fff;border:1px solid #d9f2e8;box-shadow:0 14px 34px rgba(4,47,46,.22);direction:rtl;
+  font-family:Vazirmatn,Tahoma,sans-serif}
+.aymw-pop-w{font-size:1.15rem;font-weight:800;color:#0f766e;margin-bottom:4px;direction:rtl}
+.aymw-pop-m{font-size:.84rem;line-height:1.9;color:#243636}
+.aymw-pop-x{position:absolute;top:6px;inset-inline-end:8px;border:0;background:transparent;font-size:.9rem;color:#94a3a3;cursor:pointer}
+.aymw-pop-play{margin-top:8px;border:0;border-radius:99px;padding:7px 13px;background:#0f766e;color:#fff;
+  font:800 .78rem Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+
+/* ستارهٔ نشان آیه */
+.aymw-star{flex:none;align-self:flex-start;margin-inline-start:4px;border:1px solid #e6eef0;background:#fff;
+  color:#b9c6c6;border-radius:10px;width:28px;height:28px;font-size:.95rem;line-height:1;cursor:pointer}
+.aymw-star.on{color:#f59e0b;border-color:#fcd34d;background:#fffbeb}
+
+/* دکمه‌های تازهٔ نوار سوره */
+.ayp-tools{flex-wrap:wrap}
+.aymw-tool{flex:1 1 30%;min-width:96px;border:1px solid #d7ece6;background:#f4fdfa;color:#0f766e;
+  border-radius:14px;padding:9px 6px;font:800 .72rem Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+.aymw-tool:disabled{opacity:.75}
+.aymw-tool:active{transform:scale(.98)}
+
+/* پنل نشان‌ها */
+.aymw-marks{position:fixed;inset:0;z-index:2147483100;background:rgba(6,30,29,.5);display:none;
+  padding:18px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
+.aymw-marks.on{display:flex;flex-direction:column;justify-content:flex-end}
+.aymw-mhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px;color:#eafaf6;font-size:.9rem}
+.aymw-mclose{border:0;background:transparent;color:#eafaf6;font-size:1.1rem;cursor:pointer}
+.aymw-mbody{max-height:52vh;overflow:auto;background:#fff;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.aymw-mrow{display:flex;align-items:center;gap:9px;border:1px solid #eef2f7;background:#fbfefd;border-radius:14px;
+  padding:11px 12px;font:700 .84rem Vazirmatn,Tahoma,sans-serif;color:#123;text-align:start;cursor:pointer}
+.aymw-mrow span{color:#f59e0b}
+.aymw-empty{padding:16px 10px;color:#6b7b7b;font-size:.84rem;text-align:center;line-height:1.9}
+
+/* نتیجهٔ جست‌وجو */
+.aymw-hits{max-height:42vh;overflow:auto;padding:0 14px 10px;display:flex;flex-direction:column;gap:8px}
+.aymw-hit-t{font:800 .78rem Vazirmatn,Tahoma,sans-serif;color:#0f766e;padding:6px 2px}
+.aymw-hit{display:flex;flex-direction:column;gap:4px;border:1px solid #eef2f7;background:#fff;border-radius:16px;
+  padding:11px 13px;text-align:start;cursor:pointer;font-family:Vazirmatn,Tahoma,sans-serif}
+.aymw-hitn{font:800 .72rem Vazirmatn,Tahoma,sans-serif;color:#0f766e}
+.aymw-hita{font-size:1.02rem;line-height:2;color:#1a2b2b;direction:rtl}
+.aymw-hitf{font-size:.78rem;line-height:1.9;color:#5c6f6f}
+
+body.ayp-lock .aymw-toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
