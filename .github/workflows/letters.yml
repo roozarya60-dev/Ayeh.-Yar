@@ -1,0 +1,27 @@
+name: letters-audio
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/gen-letters.py'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make letter sounds
+        run: python3 tools/gen-letters.py
+      - name: patch kids and service worker
+        run: python3 tools/patch-kids.py
+      - name: commit
+        run: |
+          git config user.name "ayehyar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Add letter sound files and kids sound patch" || echo "nothing to commit"
+          git push
