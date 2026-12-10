@@ -204,18 +204,57 @@
 
   /* --- پخش صدا با موتور گوشی --- */
   var spk = window.speechSynthesis;
+  function pickVoice(pre) {
+    var vs = (spk && spk.getVoices && spk.getVoices()) || [], i;
+    pre = String(pre || '').toLowerCase();
+    for (i = 0; i < vs.length; i++) if (String(vs[i].lang || '').toLowerCase().indexOf(pre) === 0) return vs[i];
+    for (i = 0; i < vs.length; i++) if (/^(ar|fa)/i.test(String(vs[i].lang || ''))) return vs[i];
+    return null;
+  }
+  function chunkText(t) {
+    var parts = String(t || '').match(/[^.!?؟،؛:\n]+[.!?؟،؛:]?/g) || [], out = [], cur = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (cur.length + parts[i].length > 165 && cur) { out.push(cur); cur = ''; }
+      cur += parts[i];
+    }
+    if (cur.trim()) out.push(cur);
+    return out;
+  }
+  function speakAll(list, idx, voice, lang, rate) {
+    if (idx >= list.length || !spk) return;
+    var u = new SpeechSynthesisUtterance(list[idx]);
+    u.lang = voice ? voice.lang : lang;
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    u.onend = function () { setTimeout(function () { speakAll(list, idx + 1, voice, lang, rate); }, 60); };
+    u.onerror = function () { setTimeout(function () { speakAll(list, idx + 1, voice, lang, rate); }, 60); };
+    try { spk.speak(u); } catch (e) {}
+  }
   function speakFa(text, lang) {
     if (!spk) { toast('این مرورگر صدا ندارد.'); return; }
-    spk.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || 'fa-IR';
-    u.rate = lang === 'ar-SA' ? 0.85 : 0.95;
-    var vs = spk.getVoices() || [];
-    var pre = u.lang.toLowerCase().split('-')[0];
-    for (var i = 0; i < vs.length; i++) {
-      if (String(vs[i].lang).toLowerCase().indexOf(pre) === 0) { u.voice = vs[i]; break; }
+    var txt = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!txt) return;
+    try { spk.cancel(); } catch (e) {}
+    var want = lang || 'fa-IR';
+    var pre = want.toLowerCase().split('-')[0];
+    var list = chunkText(txt);
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      var voice = pickVoice(pre);
+      try { spk.resume(); } catch (e) {}
+      speakAll(list, 0, voice, want, pre === 'ar' ? 0.85 : 0.95);
     }
-    spk.speak(u);
+    var voices = (spk.getVoices && spk.getVoices()) || [];
+    if (voices.length) { go(); return; }
+    try {
+      spk.addEventListener('voiceschanged', function once() {
+        try { spk.removeEventListener('voiceschanged', once); } catch (e) {}
+        go();
+      });
+    } catch (e) {}
+    setTimeout(go, 700);
   }
 
   /* --- رفتن به یک آیه --- */

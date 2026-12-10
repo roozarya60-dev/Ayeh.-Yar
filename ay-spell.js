@@ -44,7 +44,15 @@
   window.AySpell = function (word) {
     var w = String(word || '').replace(/\u200c/g, '').trim();
     if (!w) return false;
-    try { if (window.AySay) window.AySay.stop(); } catch (e) {}
+    if (window.AySay && window.AySay.spell) {
+      try {
+        window.AySay.spell(w, 150).then(function (ok) {
+          if (ok) return;
+          if (window.speak) window.speak(w, .7);
+        });
+        return true;
+      } catch (e) {}
+    }
     var cs = clusters(w), i = 0;
     function next() {
       if (i >= cs.length) {

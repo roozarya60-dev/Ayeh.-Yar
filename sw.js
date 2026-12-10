@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ayehyar-shell-v17';
+const CACHE_NAME = 'ayehyar-shell-v18';
 const APP_SHELL = ['./index.html', './app.js', './app.css', './kids.html', './learn.html', './learn-data.js', './ay-learn.js', './manifest.webmanifest', './refresh.css', './ay-plus.css', './ay-plus.js', './ay-more.js', './ay-more.css', './ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css', './learning-audio.js', './learning-clips.js'];
 
 self.addEventListener('install', (event) => {
