@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آموزش تجوید و تفسیر | آیه‌یار</title>
+<meta name="theme-color" content="#102d31">
+<link rel="icon" href="./icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f8f6;--ink:#122b28;--card:#fff;--g:#0f7a63;--g2:#12997d;--y:#e8b93c;--line:#dcebe5;--soft:#eaf4f0;--red:#d4544a}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1f22;--ink:#eef7f3;--card:#143034;--line:#22464a;--soft:#173b3d}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.9 Vazirmatn,Tahoma,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:700px;margin:auto;padding:12px 14px calc(90px + env(safe-area-inset-bottom,0px))}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.bar h1{font-size:1.15rem;margin:0;font-weight:800;flex:1}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 13px;font:700 .92rem Vazirmatn;color:var(--ink);text-decoration:none;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:14px 0 6px}
+.tab{flex:1;border:0;border-radius:16px;padding:12px 8px;font:800 1rem Vazirmatn;background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line);cursor:pointer}
+.tab.on{background:var(--g);color:#fff;box-shadow:0 2px 0 #0a5949}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0}
+.lead{font-size:.98rem;line-height:2}
+h2{font-size:1.15rem;margin:0 0 6px;font-weight:800}
+ul{padding-inline-start:20px;margin:6px 0}
+li{margin:4px 0}
+.ar{font-family:Amiri,'Traditional Arabic',serif;font-size:1.7rem;line-height:2.3;font-weight:700;direction:rtl;margin:8px 0}
+.les{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:10px 0;overflow:hidden}
+.les>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-weight:800}
+.les>summary::-webkit-details-marker{display:none}
+.les>summary .n{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:var(--soft);color:var(--g);display:grid;place-items:center;font-size:.95rem}
+.les[open]>summary{background:var(--soft)}
+.les .body{padding:0 14px 16px;font-size:.98rem;line-height:2}
+.tag{display:inline-block;background:var(--soft);color:var(--g);border-radius:8px;padding:1px 8px;font-size:.82rem;font-weight:700;margin-inline-start:6px}
+.ex{border:1px dashed var(--line);border-radius:14px;padding:8px 12px;margin:10px 0}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ex .ref{font-size:.85rem;opacity:.75}
+.play{border:0;border-radius:12px;background:var(--g);color:#fff;font:700 .9rem Vazirmatn;padding:7px 12px;cursor:pointer}
+.play.stop{background:var(--red)}
+.quiz{background:linear-gradient(160deg,#0f7a63,#0a5750);color:#fff;border-radius:20px;padding:16px;margin:16px 0}
+.quiz .q{font-weight:800;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:11px 14px;margin:7px 0;font:600 1rem Vazirmatn;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.opt.ok{background:#1fae86}.opt.no{background:#c9554b}
+.quiz .msg{font-weight:700;min-height:1.6rem}
+select{width:100%;font:600 1rem Vazirmatn;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ayah{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px 12px;margin:10px 0}
+.ayah .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--g);font:700 .85rem Vazirmatn;margin-inline-end:6px;vertical-align:middle}
+.ayah .fa{font-size:.95rem;line-height:1.95;opacity:.9;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.ayah .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn2{border:1px solid var(--line);background:var(--soft);color:var(--g);border-radius:12px;font:700 .88rem Vazirmatn;padding:6px 12px;cursor:pointer}
+.taf{display:none;margin-top:8px;border-radius:12px;background:var(--soft);padding:10px 12px;font-size:.95rem;line-height:2;white-space:pre-wrap}
+.taf.on{display:block}
+.load{font-size:.9rem;opacity:.7;padding:10px 0}
+.hint{font-size:.85rem;opacity:.75;margin-top:6px}
+.foot{text-align:center;font-size:.85rem;opacity:.6;margin:26px 0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div class="bar"><a class="pill" href="./index.html">⌂ خانه</a><h1>تجوید و تفسیر</h1><a class="pill" href="./kids.html">کودکان</a></div>
+<div class="tabs"><button class="tab on" id="t1" onclick="tab(1)">📖 آموزش تجوید</button><button class="tab" id="t2" onclick="tab(2)">🔎 تفسیر آیه‌ها</button></div>
+<section id="p1"></section>
+<section id="p2" hidden></section>
+<p class="foot">آیه‌یار — یادگیری قرآن، گام به گام</p>
+</main>
+<script src="./ay-say.js?v=6"></script>
+<script src="./learn-data.js?v=1"></script>
+<script>
+let SUR=[];
+const FA='۰۱۲۳۴۵۶۷۸۹';
+const fa=n=>String(n).replace(/\d/g,d=>FA[+d]);
+const QARIS=[['alafasy','Alafasy_128kbps'],['sudais','Abdurrahmaan_As-Sudais_192kbps'],['shatri','Abu Bakr Ash-Shaatree_128kbps'],['husary','Husary_128kbps'],['minshawi','Minshawy_Murattal_128kbps'],['basit','AbdulSamad_64kbps_QuranExplorer.Com'],['maher','MaherAlMuaiqly128kbps'],['ghamadi','Ghamadi_40kbps']];
+function qariDir(){let id='alafasy';try{id=localStorage.getItem('ayp-qari')||'alafasy'}catch(e){}const f=QARIS.find(q=>q[0]===id);return f?f[1]:'Alafasy_128kbps'}
+const pad3=n=>('00'+n).slice(-3);
+let audio=null,playingBtn=null;
+function stopAudio(){if(audio){audio.pause();audio=null}if(playingBtn){playingBtn.classList.remove('stop');playingBtn.textContent='▶ بشنو';playingBtn=null}}
+function playAyah(s,a,btn){
+  if(btn&&playingBtn===btn&&btn.classList.contains('stop')){stopAudio();return}
+  stopAudio();
+  audio=new Audio('https://everyayah.com/data/'+qariDir()+'/'+pad3(s)+pad3(a)+'.mp3');
+  if(btn){btn.classList.add('stop');btn.textContent='⏸ توقف';playingBtn=btn}
+  audio.onended=()=>stopAudio();
+  audio.onerror=()=>{stopAudio();alert('صدا باز نشد. اینترنت را چک کن.')};
+  audio.play().catch(()=>stopAudio());
+}
+window.playAyah=playAyah;
+
+function tab(n){
+  document.getElementById('t1').classList.toggle('on',n===1);
+  document.getElementById('t2').classList.toggle('on',n===2);
+  document.getElementById('p1').hidden=n!==1;
+  document.getElementById('p2').hidden=n!==2;
+  stopAudio();window.scrollTo(0,0);
+}
+window.tab=tab;
+
+function doneList(){try{return JSON.parse(localStorage.getItem('ayt-done')||'[]')}catch(e){return[]}}
+function markDone(i){const d=doneList();if(d.indexOf(i)<0){d.push(i);try{localStorage.setItem('ayt-done',JSON.stringify(d))}catch(e){}}}
+window.markDone=markDone;
+function renderRules(){
+  const d=doneList();
+  let h='<div class="card"><h2>چطور بخوانیم؟</h2><div class="lead">هر درس کوتاه است: یک قاعده، چند مثال قرآنی و یک دکمهٔ صدا. «بشنو» آیه را با همان قاری‌ای می‌خواند که در خواندن انتخاب کرده‌ای. درس‌ها را به ترتیب بخوان و مثال‌ها را با گوش تکرار کن.</div><div class="hint">درس‌های خوانده‌شده: '+fa(d.length)+' از '+fa(RULES.length)+'</div></div>';
+  RULES.forEach(function(r,i){
+    h+='<details class="les"'+(i===0?' open':'')+'><summary onclick="markDone('+i+')"><span class="n">'+(d.indexOf(i)>-1?'✓':r.n)+'</span><span>'+r.t+'</span><span class="tag">'+r.tag+'</span></summary><div class="body">';
+    h+='<p class="lead">'+r.lead+'</p><ul>'+r.pts.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul>';
+    r.ex.forEach(function(x){
+      h+='<div class="ex"><div class="ar">'+x.ar+'</div><div class="row"><span class="ref">'+x.ref+'</span>'
+        +'<button class="play" onclick="playAyah('+x.s+','+x.a+',this)">▶ بشنو</button></div>'
+        +'<div class="hint">'+x.note+'</div></div>';
+    });
+    h+='</div></details>';
+  });
+  h+='<div id="qz"></div>';
+  document.getElementById('p1').innerHTML=h;
+  renderQuiz();
+}
+let qsel=[];
+function renderQuiz(){
+  qsel=QUIZ.map(function(q,i){return i}).sort(function(){return Math.random()-.5}).slice(0,4);
+  document.getElementById('qz').innerHTML='<div class="quiz"><div class="q">آزمون کوتاه تجوید</div><div id="qbox"></div><div class="msg" id="qmsg"></div></div>';
+  askQ(0,0);
+}
+function askQ(k,sc){
+  if(k>=qsel.length){
+    document.getElementById('qbox').innerHTML='<div class="lead">تمام شد! نمرهٔ تو: '+fa(sc)+' از '+fa(qsel.length)+'</div>';
+    document.getElementById('qmsg').innerHTML='<button class="opt" style="background:#fff;color:#0f7a63;font-weight:800" onclick="renderQuiz()">🔄 دوباره</button>';
+    return;
+  }
+  const q=QUIZ[qsel[k]];
+  let h='<div class="lead" style="font-weight:700;margin-bottom:6px">'+fa(k+1)+'. '+q.q+'</div>';
+  q.o.forEach(function(o,j){h+='<button class="opt" onclick="pick('+k+','+sc+','+j+')">'+o+'</button>'});
+  document.getElementById('qbox').innerHTML=h;
+  document.getElementById('qmsg').textContent='';
+}
+window.pick=function(k,sc,j){
+  const q=QUIZ[qsel[k]];
+  const btns=document.querySelectorAll('#qbox .opt');
+  for(let i=0;i<btns.length;i++){
+    btns[i].disabled=true;
+    if(i===q.a)btns[i].classList.add('ok');
+    else if(i===j)btns[i].classList.add('no');
+  }
+  document.getElementById('qmsg').textContent=(j===q.a?'✅ ':'❌ ')+q.why;
+  setTimeout(function(){askQ(k+1,sc+(j===q.a?1:0))},1400);
+};
+window.renderQuiz=renderQuiz;
+
+let curS=1;
+function cacheGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function renderTafsirTab(){
+  const opts=SUR.map(function(s){return '<option value="'+s[0]+'">'+fa(s[0])+' — سورهٔ '+s[1]+' ('+fa(s[2])+' آیه)</option>'}).join('');
+  document.getElementById('p2').innerHTML='<div class="card"><h2>تفسیر آیه‌ها</h2><div class="lead">سوره را انتخاب کن، روی «تفسیر» بزن و معنای کوتاه آیه را بخوان. تلاوت هر آیه هم همان‌جاست.</div><div style="margin-top:10px"><select id="ssel" onchange="loadSurah(+this.value)">'+opts+'</select></div></div><div id="alist"><div class="load">در حال آمدن…</div></div>';
+  document.getElementById('ssel').value=String(curS);
+  loadSurah(curS);
+}
+function stripBism(t){
+  const bs=['الرَّحِيمِ','ٱلرَّحِيمِ','الرَّحِيم'];
+  for(let i=0;i<bs.length;i++){
+    const k=t.indexOf(bs[i]);
+    if(k>-1&&k<45)return t.slice(k+bs[i].length).trim();
+  }
+  return t;
+}
+async function loadSurah(n){
+  curS=n;stopAudio();
+  const box=document.getElementById('alist');
+  if(!box)return;
+  box.innerHTML='<div class="load">در حال آمدن…</div>';
+  const key='ayt-s'+n;
+  let data=cacheGet(key);
+  if(!data){
+    try{
+      const r=await fetch('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-simple,fa.ansarian');
+      const j=await r.json();
+      if(j.code!==200||!j.data||!j.data.length)throw new Error('bad');
+      const ar=j.data[0],tr=j.data[1]||j.data[0];
+      const ar2=ar.ayahs.map(function(a){return a.text});
+      if(n!==1&&ar2[0])ar2[0]=stripBism(ar2[0]);
+      data={ar:ar2,tr:tr.ayahs.map(function(a){return a.text})};
+      cacheSet(key,data);
+    }catch(e){
+      box.innerHTML='<div class="card">آیه‌ها نیامد. اینترنت را چک کن و دوباره بزن. <button class="btn2" onclick="loadSurah('+n+')">تلاش دوباره</button></div>';
+      return;
+    }
+  }
+  const s=SUR.find(function(x){return x[0]===n})||SUR[0];
+  const bism=(n!==1&&n!==9)?'<div class="ar" style="text-align:center;opacity:.85">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':'';
+  box.innerHTML='<h2 style="margin:14px 4px 4px">سورهٔ '+s[1]+'</h2>'+bism+data.ar.map(function(t,i){
+    const a=i+1;
+    return '<div class="ayah"><div><span class="num">'+fa(a)+'</span><span class="ar" style="display:inline">'+t+'</span></div>'
+      +'<div class="fa">'+(data.tr[i]||'')+'</div>'
+      +'<div class="acts"><button class="btn2" onclick="playAyah('+n+','+a+',this)">▶ تلاوت</button>'
+      +'<button class="btn2" onclick="showTaf('+n+','+a+')">📖 تفسیر</button></div>'
+      +'<div class="taf" id="tf'+a+'"></div></div>';
+  }).join('');
+  window.scrollTo(0,0);
+}
+window.loadSurah=loadSurah;
+async function showTaf(s,a){
+  const el=document.getElementById('tf'+a);
+  if(!el)return;
+  if(el.classList.contains('on')){el.classList.remove('on');return}
+  el.classList.add('on');
+  if(el.dataset.full)return;
+  el.textContent='در حال آمدن…';
+  const key='ayt-t'+s+'_'+a;
+  const c=cacheGet(key);
+  if(c){el.textContent=c;el.dataset.full='1';return}
+  try{
+    const r=await fetch('https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/persian-mokhtasar/'+s+'/'+a+'.json');
+    if(!r.ok)throw new Error('404');
+    const j=await r.json();
+    const txt=(j.text||'').trim();
+    if(!txt)throw new Error('empty');
+    el.textContent=txt;
+    el.dataset.full='1';
+    cacheSet(key,txt);
+  }catch(e){
+    el.textContent='برای این آیه تفسیر کوتاه در دسترس نیست. ترجمهٔ بالای همین آیه را بخوان.';
+  }
+}
+window.showTaf=showTaf;
+
+async function loadSurahs(){
+  try{
+    const r=await fetch('https://api.alquran.cloud/v1/surah');
+    const j=await r.json();
+    if(j.code===200&&j.data&&j.data.length)SUR=j.data.map(function(s){return [s.number,s.name,s.numberOfAyahs]});
+  }catch(e){}
+  if(!SUR.length)SUR=[[1,'فاتحه',7],[2,'بقره',286],[3,'آل عمران',200],[4,'نساء',176],[5,'مائده',120],[36,'یس',83],[55,'الرحمن',78],[67,'ملک',30],[108,'کوثر',3],[112,'توحید',4],[113,'فلق',5],[114,'ناس',6]];
+  renderTafsirTab();
+}
+renderRules();
+loadSurahs();
+</script>
+</body></html>
