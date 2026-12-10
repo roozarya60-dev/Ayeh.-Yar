@@ -1,17 +1,13 @@
 /* Avaneshan - safe sound engine (Ayeh-Yar) v2
-   Order: 1) letter files inside the site (always works)
-          2) real word recitation
-          3) Arabic voice from the net
-          4) device voice
-   So letters and words have sound even on a phone with no Arabic voice. */
+   Order: 1) local mp3 (letters, kids words) 2) recitation 3) net voice 4) device voice */
 (function () {
   'use strict';
   var WORDS = null;
   var player = new Audio();
   player.preload = 'auto';
+  try { player.referrerPolicy = 'no-referrer'; } catch (e) {}
   var token = 0;
 
-  /* letters we ship as mp3 inside ./letters/ (letter, letter+fatha, +kasra, +damma, +sukun) */
   var LETTERS = '\u0627\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u0623\u0625\u0622\u0629\u0649\u0624\u0626';
   var HARAKAT = '\u064E\u0650\u064F\u0652';
 
@@ -40,15 +36,20 @@
     return h;
   }
 
-  /* a single letter, or a letter with one haraka, that we have as a file */
+  /* letter, syllable or word we ship as a file: ./letters/ and ./words/ */
   function localUrl(t) {
     var chars = String(t || '').replace(/[\u0640\s]/g, '').split('');
-    if (chars.length < 1 || chars.length > 2) return null;
-    if (LETTERS.indexOf(chars[0]) === -1) return null;
-    if (chars.length === 2 && HARAKAT.indexOf(chars[1]) === -1) return null;
+    if (chars.length < 1 || chars.length > 14) return null;
+    for (var j = 0; j < chars.length; j++) {
+      var c = chars[j];
+      if (!/[\u0621-\u064A\u0671]/.test(c) && !/[\u064B-\u0652\u0670]/.test(c)) return null;
+    }
     var out = [];
     for (var i = 0; i < chars.length; i++) out.push(hex4(chars[i]));
-    return './letters/' + out.join('-') + '.mp3';
+    var id = out.join('-');
+    if (chars.length === 1) return LETTERS.indexOf(chars[0]) > -1 ? './letters/' + id + '.mp3' : './words/' + id + '.mp3';
+    if (chars.length === 2 && HARAKAT.indexOf(chars[1]) > -1 && LETTERS.indexOf(chars[0]) > -1) return './letters/' + id + '.mp3';
+    return './words/' + id + '.mp3';
   }
 
   function deviceSpeak(t, rate) {
@@ -76,7 +77,6 @@
     } catch (e) {}
   }
 
-  /* try each url in turn; if all fail, use the device voice */
   function playChain(urls, text, rate) {
     var my = ++token;
     var i = 0;
