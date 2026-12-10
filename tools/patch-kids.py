@@ -15,6 +15,7 @@ new_letters = ("$('#let').innerHTML=`<div class=\"ar\" style=\"direction:rtl\">"
                + spell_btn + "`")
 
 css = '<style>.aypair{display:inline-flex;align-items:center;gap:3px;margin:4px}.aysnd{border:0;background:#ffe9b8;border-radius:10px;padding:4px 6px;font-size:.95rem;cursor:pointer}</style>'
+css2 = '<style id="ay-spell-css">#let .btn{display:block;width:100%;margin-inline-start:0!important;margin-top:8px}#let{scroll-margin-top:16px}</style>'
 
 p = "kids.html"
 s = io.open(p, encoding="utf-8").read()
@@ -48,14 +49,20 @@ if ".aysnd{" not in s and "</head>" in s:
     s = s.replace("</head>", css + "</head>", 1)
     print("css added")
 
+if "ay-spell-css" not in s and "</head>" in s:
+    s = s.replace("</head>", css2 + "</head>", 1)
+    print("button layout css added")
+
 # load the spell helper on the kids page
 if "ay-spell.js" not in s:
-    tag = '<script src="ay-spell.js?v=1"></script>'
+    tag = '<script src="ay-spell.js?v=2"></script>'
     if "</body>" in s:
         s = s.replace("</body>", tag + "</body>", 1)
     else:
         s = s + tag
     print("spell script added")
+else:
+    s = re.sub(r"ay-spell\.js\?v=\d+", "ay-spell.js?v=2", s)
 
 # praise words: آفرین و تبارک الله به جای «دمت گرم»
 if "دمت گرم" in s:
@@ -75,6 +82,6 @@ for f in ["kids.html", "index.html"]:
 
 q = "sw.js"
 w = io.open(q, encoding="utf-8").read()
-w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v13", w)
+w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v14", w)
 io.open(q, "w", encoding="utf-8").write(w)
 print("done")

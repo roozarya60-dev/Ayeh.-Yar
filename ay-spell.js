@@ -57,4 +57,23 @@
     next();
     return true;
   };
+
+  /* keep the word buttons in one clear column under the tapped word */
+  function tidy() {
+    var box = document.getElementById('let');
+    if (!box || !box.querySelector || !box.querySelector('button')) return;
+    var btns = box.querySelectorAll('button.btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].style.display = 'block';
+      btns[i].style.width = '100%';
+      btns[i].style.marginInlineStart = '0';
+      btns[i].style.marginTop = '8px';
+    }
+    if (box.getAttribute('data-shown') === '1') return;
+    box.setAttribute('data-shown', '1');
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  try { new MutationObserver(tidy).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  setInterval(tidy, 700);
 })();
