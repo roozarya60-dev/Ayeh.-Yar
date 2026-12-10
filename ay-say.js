@@ -1,7 +1,6 @@
-/* Avaneshan - safe sound engine (Ayeh-Yar) v3
-   Order: 1) local mp3 (letter, letter+haraka+shadda, kid words)
-          2) the bare letter file (never silent for a known letter)
-          3) recitation 4) net voice 5) device voice */
+/* Avaneshan - safe sound engine (Ayeh-Yar) v4
+   1) word file  2) real recitation  3) letter-by-letter (syllables)  4) net voice  5) device voice
+   Nothing stays silent: a missing syllable falls back to the bare letter. */
 (function () {
   'use strict';
   var WORDS = null;
@@ -30,39 +29,36 @@
     return bare.length === 1 && /[\u0621-\u064A\u0671]/.test(bare);
   }
   function hasHarek(t) { return /[\u064B-\u0650]/.test(t); }
+  function isMark(c) { return /[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/.test(c); }
+  function isArLetter(c) { return /[\u0621-\u064A\u0671]/.test(c); }
 
   function hex4(c) {
     var h = c.charCodeAt(0).toString(16).toUpperCase();
     while (h.length < 4) h = '0' + h;
     return h;
   }
-  function isMark(c) { return /[\u064B-\u0652\u0670]/.test(c); }
-  function isArLetter(c) { return /[\u0621-\u064A\u0671]/.test(c); }
-  function path(dir, chars) {
+  function ids(s) {
     var out = [];
-    for (var i = 0; i < chars.length; i++) out.push(hex4(chars[i]));
-    return './' + dir + '/' + out.join('-') + '.mp3';
+    for (var i = 0; i < s.length; i++) out.push(hex4(s.charAt(i)));
+    return out.join('-');
   }
+  function letterUrl(s) { return './letters/' + ids(s) + '.mp3'; }
+  function wordUrl(s) { return './words/' + ids(s) + '.mp3'; }
 
-  /* every local file that may hold this sound, best first */
-  function localUrls(t) {
-    var res = [];
-    var chars = String(t || '').replace(/[\u0640\s\u200c]/g, '').split('');
-    if (!chars.length || chars.length > 16) return res;
-    var i;
-    for (i = 0; i < chars.length; i++) {
-      if (!isArLetter(chars[i]) && !isMark(chars[i])) return res;
+  /* split arabic text into clusters: a letter plus its marks */
+  function clusters(text) {
+    var chars = String(text || '').replace(/[\u0640\u200c]/g, '').split('');
+    var out = [], cur = '';
+    for (var i = 0; i < chars.length; i++) {
+      var c = chars[i];
+      if (isArLetter(c)) { if (cur) out.push(cur); cur = c; }
+      else if (isMark(c) && cur) { cur += c; }
+      else if (/\s/.test(c)) { if (cur) { out.push(cur); cur = ''; } out.push(' '); }
+      else { if (cur) { out.push(cur); cur = ''; } }
+      if (cur.length > 6) { out.push(cur); cur = ''; }
     }
-    if (LETTERS.indexOf(chars[0]) > -1) {
-      var onlyMarksAfter = true;
-      for (i = 1; i < chars.length; i++) if (!isMark(chars[i])) onlyMarksAfter = false;
-      if (onlyMarksAfter) {
-        res.push(path('letters', chars));
-        if (chars.length > 1) res.push(path('letters', [chars[0]]));
-      }
-    }
-    if (chars.length > 1) res.push(path('words', chars));
-    return res;
+    if (cur) out.push(cur);
+    return out;
   }
 
   function deviceSpeak(t, rate) {
@@ -79,36 +75,53 @@
     try { engine.speak(u); return true; } catch (e) { return false; }
   }
 
-  function playChain(urls, text, rate) {
-    var my = ++token;
-    var i = 0;
-
-    function step() {
-      if (my !== token) return;
-      if (i >= urls.length) { deviceSpeak(text, rate); return; }
-      var url = urls[i++];
-      var settled = false;
-      var timer = null;
-      function go() {
-        if (settled) return;
-        settled = true;
-        if (timer) clearTimeout(timer);
-        player.onerror = null;
-        player.onplaying = null;
-        try { player.pause(); } catch (e) {}
-        step();
-      }
-      try { player.pause(); } catch (e) {}
-      player.src = url;
-      player.onerror = go;
-      player.onplaying = function () { settled = true; if (timer) clearTimeout(timer); };
-      timer = setTimeout(function () { if (!settled && player.readyState < 3) go(); }, 3500);
-      try {
-        var p = player.play();
-        if (p && p.catch) p.catch(function () { go(); });
-      } catch (e) { go(); }
+  function playOne(url, my, onEnd, onSkip) {
+    var settled = false, started = false, timer = null;
+    function cleanup() {
+      player.onerror = null; player.onended = null; player.onplaying = null;
+      if (timer) clearTimeout(timer);
     }
-    step();
+    function skip() { if (settled) return; settled = true; cleanup(); onSkip(); }
+    function end() { if (settled) return; settled = true; cleanup(); onEnd(); }
+    if (my !== token) return;
+    try { player.pause(); } catch (e) {}
+    player.src = url;
+    player.onerror = skip;
+    player.onplaying = function () { started = true; };
+    player.onended = end;
+    timer = setTimeout(function () { if (!started) skip(); }, 4500);
+    try {
+      var p = player.play();
+      if (p && p.catch) p.catch(skip);
+    } catch (e) { skip(); }
+  }
+
+  function runSteps(steps, idx, my, onFail) {
+    if (my !== token) return;
+    if (idx >= steps.length) return;
+    var alts = steps[idx], k = 0;
+    function tryNext() {
+      if (my !== token) return;
+      if (k >= alts.length) {
+        if (idx === 0) onFail();
+        else runSteps(steps, idx + 1, my, onFail);
+        return;
+      }
+      var url = alts[k++];
+      playOne(url, my, function () { runSteps(steps, idx + 1, my, onFail); }, tryNext);
+    }
+    tryNext();
+  }
+
+  function runCandidates(cands, text, rate) {
+    var my = token, i = 0;
+    function next() {
+      if (my !== token) return;
+      if (i >= cands.length) { deviceSpeak(text, rate); return; }
+      var steps = cands[i++];
+      runSteps(steps, 0, my, next);
+    }
+    next();
   }
 
   function ttsUrl(text) {
@@ -121,11 +134,31 @@
     var t = String(text || '').normalize('NFC').replace(/\u200c/g, '').trim();
     if (!t) return false;
     loadWords();
-    var urls = localUrls(t);
+    token++;
+    try { player.pause(); } catch (e) {}
+    var cands = [];
+    var bare = t.replace(/\s/g, '');
+    var allAr = bare.length > 0 && /^[\u0621-\u064A\u0671\u064B-\u0652\u0670]+$/.test(bare);
+
+    if (allAr && bare.length > 1) cands.push([[wordUrl(bare)]]);
+
     var n = norm(t);
-    if (n && n.indexOf(' ') === -1 && WORDS[n]) urls.push(WORDS[n]);
-    urls.push(ttsUrl(t));
-    playChain(urls, t, rate);
+    if (n && n.indexOf(' ') === -1 && WORDS[n]) cands.push([[WORDS[n]]]);
+
+    if (allAr) {
+      var cl = clusters(t), steps = [];
+      for (var i = 0; i < cl.length; i++) {
+        var c = cl[i];
+        if (c === ' ') continue;
+        var first = c.charAt(0);
+        if (LETTERS.indexOf(first) === -1) continue;
+        steps.push(c.length > 1 ? [letterUrl(c), letterUrl(first)] : [letterUrl(c)]);
+      }
+      if (steps.length) cands.push(steps);
+    }
+
+    cands.push([[ttsUrl(t)]]);
+    runCandidates(cands, t, rate);
     return true;
   }
 
@@ -135,7 +168,7 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   }
 
-  window.AySay = { say: say, stop: stop, norm: norm };
+  window.AySay = { say: say, stop: stop, norm: norm, clusters: clusters, letterUrl: letterUrl };
 
   function hookAudio() {
     var LA = window.LearningAudio;
