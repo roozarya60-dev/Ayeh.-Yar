@@ -219,28 +219,21 @@
 
   /* --- رفتن به یک آیه --- */
   function gotoVerse(s, a) {
-    var panel = document.querySelector('.ayp');
-    if (!panel) return;
     S.surah = s;
-    var listBox = panel.querySelector('#aypList');
-    if (listBox && listBox.hidden) {
-      var back = panel.querySelector('.ayp-back');
-      if (back) back.click();
-    }
-    setTimeout(function () {
-      var rows = panel.querySelectorAll('#aypList .ayp-row');
-      for (var i = 0; i < rows.length; i++) {
-        var n = +unFa((rows[i].querySelector('.ayp-num') || {}).textContent || '') || 0;
-        if (n === s) { rows[i].click(); break; }
+    var inp = document.getElementById('aypSearch');
+    if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (window.AyPlus && window.AyPlus.playSurah) window.AyPlus.playSurah(s);
+    var tries = 0;
+    (function wait() {
+      var row = document.querySelector('#aypVerses .ayp-v[data-i="' + (a - 1) + '"]');
+      if (row) {
+        var p = row.querySelector('.ayp-vplay');
+        if (p) p.click();
+        return;
       }
-      var tries = 0;
-      (function wait() {
-        var row = document.querySelector('#aypVerses .ayp-v[data-i="' + (a - 1) + '"]');
-        if (row) { var p = row.querySelector('.ayp-vplay'); if (p) p.click(); return; }
-        if (tries++ > 60) { toast('آیه پیدا نشد.'); return; }
-        setTimeout(wait, 250);
-      })();
-    }, 80);
+      if (tries++ > 80) { toast('آیه پیدا نشد؛ دوباره بزن.'); return; }
+      setTimeout(wait, 250);
+    })();
   }
 
   /* --- پنل نشان‌ها --- */
