@@ -6,6 +6,7 @@ on:
     paths:
       - 'tools/gen-letters.py'
       - 'tools/gen-words.py'
+      - 'tools/patch-kids.py'
 
 permissions:
   contents: write
