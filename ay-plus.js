@@ -2,7 +2,21 @@
 (function () {
   'use strict';
   var API = 'https://api.alquran.cloud/v1';
-  var CDN = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/';
+  var AY = 'https://everyayah.com/data/';
+  var QARIS = [
+    { id: 'alafasy',  name: 'مشاری العفاسی',        dir: 'Alafasy_128kbps' },
+    { id: 'sudais',   name: 'عبدالرحمن السدیس',      dir: 'Abdurrahmaan_As-Sudais_192kbps' },
+    { id: 'shatri',   name: 'أبوبکر الشاطری',        dir: 'Abu Bakr Ash-Shaatree_128kbps' },
+    { id: 'husary',   name: 'محمود خلیل الحصری',    dir: 'Husary_128kbps' },
+    { id: 'minshawi', name: 'محمد صدیق المنشاوی',   dir: 'Minshawy_Murattal_128kbps' },
+    { id: 'basit',    name: 'عبدالباسط عبدالصمد',   dir: 'AbdulSamad_64kbps_QuranExplorer.Com' },
+    { id: 'maher',    name: 'ماهر المعیقلی',        dir: 'MaherAlMuaiqly128kbps' },
+    { id: 'ghamadi',  name: 'سعد الغامدی',          dir: 'Ghamadi_40kbps' }
+  ];
+  var qariIdx = 0;
+  try { var qs = localStorage.getItem('ayp-qari'); if (qs) { for (var qi = 0; qi < QARIS.length; qi++) if (QARIS[qi].id === qs) qariIdx = qi; } } catch (e) {}
+  function pad3(n) { return ('00' + n).slice(-3); }
+  function verseUrl(surah, ayah) { return AY + QARIS[qariIdx].dir + '/' + pad3(surah) + pad3(ayah) + '.mp3'; }
   var FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
   var ALIAS = {'توحید':112,'اخلاص':112,'حمد':1,'فاتحه':1,'یاسین':36,'یس':36,'رحمن':55,'دهر':76,'ملک':67};
   var SURAHS = null;
@@ -30,7 +44,7 @@
     if (!P.verses.length) return;
     idx = Math.max(0, Math.min(idx, P.verses.length - 1));
     P.i = idx;
-    audio.src = P.verses[idx].audio;
+    audio.src = verseUrl(P.surah, P.verses[idx].n);
     audio.play().then(function(){ P.playing = true; paint(); }).catch(function(){ P.playing = false; paint(); toast('صدا پخش نشد؛ اتصال اینترنت را بررسی کن.'); });
     highlight(idx); paint();
   }
@@ -58,11 +72,13 @@
       '<div class="ayp-bg"></div>' +
       '<div class="ayp-sheet" role="dialog" aria-modal="true" aria-label="فهرست سوره‌های قرآن">' +
       '<div class="ayp-head"><button class="ayp-close" aria-label="بستن">✕</button>' +
+      '<button class="ayp-home" aria-label="بازگشت به صفحهٔ اصلی">⌂ خانه</button>' +
       '<div class="ayp-head-t"><span class="ayp-kicker">قرآن کریم · ۱۱۴ سوره</span><h2>کدام سوره را می‌خوانی؟</h2></div></div>' +
       '<div class="ayp-searchwrap"><input id="aypSearch" type="search" placeholder="جستجو: بقره، یس، کوثر…" autocomplete="off" /></div>' +
       '<div class="ayp-list" id="aypList"></div>' +
       '<div class="ayp-view" id="aypView" hidden>' +
-      '<div class="ayp-bar"><button class="ayp-back">→ فهرست</button><div class="ayp-bar-t" id="aypViewTitle"></div></div>' +
+      '<div class="ayp-bar"><button class="ayp-back">→ فهرست</button><div class="ayp-bar-t" id="aypViewTitle"></div><button class="ayp-home2">⌂ خانه</button></div>' +
+      '<div class="ayp-qari"><span>🎙️ قاری</span><select id="aypQari" aria-label="انتخاب قاری"></select></div>' +
       '<div class="ayp-tools"><button class="ayp-play" id="aypPlay"><span class="ayp-ic">▶</span><span class="ayp-pt">پخش کامل سوره</span></button>' +
       '<button class="ayp-next" id="aypNext">سورهٔ بعد ←</button></div>' +
       '<div class="ayp-progress" id="aypProgress"><i></i></div>' +
@@ -78,6 +94,22 @@
     panel.querySelector('.ayp-close').onclick = close;
     panel.querySelector('.ayp-bg').onclick = close;
     panel.querySelector('.ayp-back').onclick = function(){ stopAudio(); showList(); };
+    panel.querySelector('.ayp-home').onclick = goHome;
+    panel.querySelector('.ayp-home2').onclick = goHome;
+    var sel = panel.querySelector('#aypQari');
+    QARIS.forEach(function(q, k){
+      var o = document.createElement('option');
+      o.value = String(k); o.textContent = q.name; sel.appendChild(o);
+    });
+    sel.value = String(qariIdx);
+    sel.onchange = function(){
+      qariIdx = Math.max(0, Math.min(QARIS.length - 1, +sel.value || 0));
+      try { localStorage.setItem('ayp-qari', QARIS[qariIdx].id); } catch(e){}
+      setMeta();
+      if (P.i >= 0) playVerse(P.i);
+      toast('قاری: ' + QARIS[qariIdx].name);
+    };
+    setMeta();
     panel.querySelector('#aypNext').onclick = function(){ if (curSurah && curSurah < 114) openSurah(curSurah + 1, false); };
     playBtn.onclick = function(){ if (P.playing) { stopAudio(); return; } playVerse(0); };
     search.addEventListener('input', function(){ renderList(search.value); });
@@ -97,6 +129,17 @@
     panel.classList.remove('open');
     document.documentElement.classList.remove('ayp-lock');
   }
+  function goHome(){
+    close();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
+    try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+  }
+  function setMeta(){
+    var meta = (SURAHS && curSurah && SURAHS[curSurah - 1]) || (curSurah ? [curSurah, 'سوره', 0, 1] : null);
+    if (!meta || !('mediaSession' in navigator)) return;
+    try { navigator.mediaSession.metadata = new window.MediaMetadata({ title: 'سورهٔ ' + meta[1], artist: QARIS[qariIdx].name, album: 'آیه‌یار' }); } catch(e){}
+  }
+
   function showList(){
     view.hidden = true; list.hidden = false;
     panel.querySelector('.ayp-searchwrap').hidden = false;
@@ -161,15 +204,13 @@
     versesBox.innerHTML = '<div class="ayp-load"><span></span><span></span><span></span></div>';
     progress.style.width = '0%';
     stopAudio();
-    if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.metadata = new window.MediaMetadata({ title: 'سورهٔ ' + meta[1], artist: 'آوانشان', album: 'تلاوت مشاری العفاسی' }); } catch(e){}
-    }
+    setMeta();
     fetch(API + '/surah/' + n + '/editions/quran-uthmani,fa.ansarian')
       .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(j){
         var ar = j.data[0].ayahs, tr = j.data[1].ayahs;
         P.verses = ar.map(function(a, k){
-          return { n: a.numberInSurah, text: a.text, tr: (tr[k] && tr[k].text) || '', audio: CDN + a.number + '.mp3' };
+          return { n: a.numberInSurah, text: a.text, tr: (tr[k] && tr[k].text) || '' };
         });
         P.surah = n; P.i = -1;
         versesBox.innerHTML = '';
@@ -266,7 +307,21 @@
     if (/(۱۱۴|114)/.test(txt) && /سوره/.test(txt)) { e.preventDefault(); e.stopPropagation(); open(); }
   }, true);
 
-  function loop(){ fab(); patchKidsSoundButton(); decorate(); }
+  function homeFab(){
+    if (document.getElementById('aypHomeFab')) return;
+    var b = el('button','ayp-homefab');
+    b.id = 'aypHomeFab';
+    b.setAttribute('aria-label','بازگشت به صفحهٔ اصلی');
+    b.innerHTML = '<span>⌂</span>خانه';
+    b.onclick = goHome;
+    document.body.appendChild(b);
+  }
+  function loop(){ fab(); homeFab(); patchKidsSoundButton(); decorate(); }
+  window.addEventListener('scroll', function(){
+    var b = document.getElementById('aypHomeFab');
+    if (b) b.classList.toggle('show', window.scrollY > 380);
+  }, { passive: true });
+
   function start(){
     loop();
     setInterval(loop, 1200);

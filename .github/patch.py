@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# آیه‌یار نسخهٔ ۵ — دکمهٔ خانه، چند قاری، صدای حروف
+# Ayeh-Yar version 5: home button, qari choice, letter sound
 import io
 
-NEW_SAY = r"""/* آوانشان — موتور صدای مطمئن (آیه‌یار)
-   سه لایه: ۱) تلاوت واقعی کلمه  ۲) صدای عربی از اینترنت  ۳) صدای خود گوشی.
-   یعنی حتی اگر گوشی صدای عربی نداشته باشد، حرف و کلمه صدا دارد. */
+NEW_SAY = r'''/* Avaneshan - safe sound engine (Ayeh-Yar)
+   Layers: 1) real word recitation 2) Arabic voice from the net 3) device voice.
+   So letters and words have sound even on a phone with no Arabic voice. */
 (function () {
   'use strict';
   var WORDS = null;
@@ -85,74 +85,77 @@ NEW_SAY = r"""/* آوانشان — موتور صدای مطمئن (آیه‌ی�
   }
 
   window.AySay = { say: say, stop: stop, norm: norm };
-  window.addEventListener('pagehide', stop);
-})();
-"""
 
-NEW_KIDS_SOUND = r"""/* آوانشان — صدای کلمه‌های قرآنی در بخش کودکان (نسخهٔ ۵)
-   فهرست کلمه‌ها را یک بار می‌گیرد و در AySay می‌گذارد تا با تلاوت واقعی
-   پخش شود. هر چیز دیگری (حرف، هجا، کلمهٔ ناشناس) هم صدا دارد. */
-(function () {
-  'use strict';
-  var QAPI = 'https://api.quran.com/api/v4/verses/by_chapter/';
-  var WCDN = 'https://audio.qurancdn.com/';
-  var CHAPTERS = [1, 112, 113, 114, 67, 94, 108, 103];
-  var WORDS = null;
-
-  function norm(t) {
-    return (t || '').replace(/[\u0610-\u061A\u064B-\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/\u0671/g, '\u0627').replace(/[\u0623\u0625\u0622]/g, '\u0627')
-      .replace(/[\u0649\u064A]/g, '\u06CC').replace(/\u0629/g, '\u0647')
-      .replace(/\u0643/g, '\u06A9').replace(/\u200c/g, '').replace(/\s+/g, ' ').trim();
-  }
-  function save(map) { try { localStorage.setItem('ayp-words-v1', JSON.stringify(map)); } catch (e) {} }
-
-  function load() {
-    if (WORDS) return;
-    try { WORDS = JSON.parse(localStorage.getItem('ayp-words-v1') || 'null'); } catch (e) {}
-    if (WORDS && Object.keys(WORDS).length > 20) return;
-    WORDS = WORDS || {};
-    CHAPTERS.forEach(function (c) {
-      fetch(QAPI + c + '?words=true&per_page=50&word_fields=text_uthmani')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          if (!j || !j.verses) return;
-          j.verses.forEach(function (v) {
-            (v.words || []).forEach(function (w) {
-              var a = w.audio_url, t = norm(w.text_uthmani || '');
-              if (a && t && !WORDS[t]) WORDS[t] = WCDN + a;
-            });
-          });
-          save(WORDS);
-        })
-        .catch(function () {});
-    });
-  }
-
-  function hook() {
+  function hookAudio() {
     var LA = window.LearningAudio;
-    if (!LA || LA.__aypWords) return;
+    if (!LA || LA.__aySay) return;
     var orig = LA.speak;
     LA.speak = function (text) {
-      if (window.AySay && window.AySay.say(text)) return Promise.resolve(600);
+      if (window.AySay.say(text)) return Promise.resolve(600);
       return orig.apply(LA, arguments);
     };
-    LA.__aypWords = true;
-    load();
+    LA.__aySay = true;
+  }
+  hookAudio();
+  var tries = 0;
+  var timer = setInterval(function () {
+    hookAudio();
+    if (window.LearningAudio && window.LearningAudio.__aySay) clearInterval(timer);
+    if (++tries > 60) clearInterval(timer);
+  }, 300);
+
+  function kidsPage() { return /kids\.html$/.test(location.pathname); }
+
+  function wrapKids() {
+    if (!kidsPage()) return;
+    if (typeof window.speak === 'function' && !window.speak.__aySay) {
+      var origSpeak = window.speak;
+      var wrapped = function (t, rate) {
+        var on = 1;
+        try { if (typeof S !== 'undefined' && S && 'snd' in S) on = S.snd; } catch (e) {}
+        if (!on) {
+          try { if (window.toast) window.toast('\u0635\u062F\u0627 \u062E\u0627\u0645\u0648\u0634 \u0627\u0633\u062A\u061B \u062F\u06A9\u0645\u0647\u0654 \uD83D\uDD0A \u0631\u0627 \u0628\u0632\u0646'); } catch (e) {}
+          return;
+        }
+        if (window.AySay.say(t, rate)) return;
+        return origSpeak.apply(window, arguments);
+      };
+      wrapped.__aySay = true;
+      window.speak = wrapped;
+    }
+    if (typeof window.go === 'function' && !window.go.__aySay) {
+      var origGo = window.go;
+      var goWrapped = function () {
+        try { window.AySay.stop(); } catch (e) {}
+        return origGo.apply(window, arguments);
+      };
+      goWrapped.__aySay = true;
+      window.go = goWrapped;
+    }
+    var tops = document.querySelectorAll('.top');
+    for (var i = 0; i < tops.length; i++) {
+      if (tops[i].querySelector('.ay-homechip')) continue;
+      var a = document.createElement('a');
+      a.className = 'chip ay-homechip';
+      a.href = './index.html';
+      a.style.textDecoration = 'none';
+      a.style.color = 'inherit';
+      a.setAttribute('aria-label', '\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0635\u0641\u062D\u0647\u0654 \u0627\u0635\u0644\u06CC');
+      a.textContent = '\uD83C\uDFE0 \u062E\u0627\u0646\u0647\u0654 \u0622\u06CC\u0647\u200C\u06CC\u0627\u0631';
+      tops[i].insertBefore(a, tops[i].firstChild);
+    }
   }
 
-  hook();
-  var tries = 0;
-  var t = setInterval(function () {
-    hook();
-    if (window.LearningAudio && window.LearningAudio.__aypWords) clearInterval(t);
-    if (++tries > 60) clearInterval(t);
-  }, 300);
+  if (kidsPage()) {
+    wrapKids();
+    try { new MutationObserver(wrapKids).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+  window.addEventListener('pagehide', stop);
 })();
-"""
+'''
 
-CSS_ADD = """
-/* ---- دکمهٔ خانه و انتخاب قاری (نسخهٔ ۵) ---- */
+CSS_ADD = '''
+/* ---- home button and qari choice (v5) ---- */
 .ayp-head .ayp-close{order:1}
 .ayp-head .ayp-head-t{order:2;flex:1;min-width:0}
 .ayp-head .ayp-home{order:3}
@@ -166,7 +169,7 @@ CSS_ADD = """
 .ayp-homefab span{font-size:15px}
 .ayp-homefab.show{display:inline-flex}
 @media (max-width:420px){.ayp-home,.ayp-home2{padding:7px 9px;font-size:11px}}
-"""
+'''
 
 
 def rep(s, old, new, tag):
@@ -184,18 +187,25 @@ def write(p, s):
 
 
 write('ay-say.js', NEW_SAY)
-write('ay-kids-sound.js', NEW_KIDS_SOUND)
 
 p = 'index.html'
 s = read(p)
-s = rep(s, '      <script src="./learning-clips.js"></script>',
-        '      <script src="./ay-say.js"></script>\n      <script src="./learning-clips.js"></script>', 'index')
-write(p, s)
+if 'ay-say.js' not in s:
+    s = rep(s, '      <script src="./learning-clips.js"></script>',
+            '      <script src="./ay-say.js"></script>\n      <script src="./learning-clips.js"></script>', 'index')
+    write(p, s)
+
+p = 'kids.html'
+s = read(p)
+if 'ay-say.js' not in s:
+    s = rep(s, '<script>', '<script src="./ay-say.js"></script>\n<script>', 'kids')
+    write(p, s)
 
 p = 'sw.js'
 s = read(p)
 s = s.replace('ayehyar-shell-v7', 'ayehyar-shell-v8')
-s = rep(s, "'./ay-kids-sound.js'", "'./ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css'", 'sw')
+if "'./ay-say.js'" not in s:
+    s = rep(s, "'./ay-kids-sound.js'", "'./ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css'", 'sw')
 write(p, s)
 
 p = 'ay-plus.css'
@@ -206,36 +216,36 @@ if 'ayp-homefab' not in s:
 p = 'ay-plus.js'
 s = read(p)
 s = rep(s, "  var CDN = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/';",
-        u"  var AY = 'https://everyayah.com/data/';
+'''  var AY = 'https://everyayah.com/data/';
   var QARIS = [
-    { id: 'alafasy',  name: 'مشاری العفاسی',        dir: 'Alafasy_128kbps' },
-    { id: 'sudais',   name: 'عبدالرحمن السدیس',      dir: 'Abdurrahmaan_As-Sudais_192kbps' },
-    { id: 'shatri',   name: 'أبوبکر الشاطری',        dir: 'Abu Bakr Ash-Shaatree_128kbps' },
-    { id: 'husary',   name: 'محمود خلیل الحصری',    dir: 'Husary_128kbps' },
-    { id: 'minshawi', name: 'محمد صدیق المنشاوی',   dir: 'Minshawy_Murattal_128kbps' },
-    { id: 'basit',    name: 'عبدالباسط عبدالصمد',   dir: 'AbdulSamad_64kbps_QuranExplorer.Com' },
-    { id: 'maher',    name: 'ماهر المعیقلی',        dir: 'MaherAlMuaiqly128kbps' },
-    { id: 'ghamadi',  name: 'سعد الغامدی',          dir: 'Ghamadi_40kbps' }
+    { id: 'alafasy',  name: '\u0645\u0634\u0627\u0631\u06CC \u0627\u0644\u0639\u0641\u0627\u0633\u06CC',        dir: 'Alafasy_128kbps' },
+    { id: 'sudais',   name: '\u0639\u0628\u062F\u0627\u0644\u0631\u062D\u0645\u0646 \u0627\u0644\u0633\u062F\u06CC\u0633',      dir: 'Abdurrahmaan_As-Sudais_192kbps' },
+    { id: 'shatri',   name: '\u0623\u0628\u0648\u0628\u06A9\u0631 \u0627\u0644\u0634\u0627\u0637\u0631\u06CC',        dir: 'Abu Bakr Ash-Shaatree_128kbps' },
+    { id: 'husary',   name: '\u0645\u062D\u0645\u0648\u062F \u062E\u0644\u06CC\u0644 \u0627\u0644\u062D\u0635\u0631\u06CC',    dir: 'Husary_128kbps' },
+    { id: 'minshawi', name: '\u0645\u062D\u0645\u062F \u0635\u062F\u06CC\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u06CC',   dir: 'Minshawy_Murattal_128kbps' },
+    { id: 'basit',    name: '\u0639\u0628\u062F\u0627\u0644\u0628\u0627\u0633\u0637 \u0639\u0628\u062F\u0627\u0644\u0635\u0645\u062F',   dir: 'AbdulSamad_64kbps_QuranExplorer.Com' },
+    { id: 'maher',    name: '\u0645\u0627\u0647\u0631 \u0627\u0644\u0645\u0639\u06CC\u0642\u0644\u06CC',        dir: 'MaherAlMuaiqly128kbps' },
+    { id: 'ghamadi',  name: '\u0633\u0639\u062F \u0627\u0644\u063A\u0627\u0645\u062F\u06CC',          dir: 'Ghamadi_40kbps' }
   ];
   var qariIdx = 0;
   try { var qs = localStorage.getItem('ayp-qari'); if (qs) { for (var qi = 0; qi < QARIS.length; qi++) if (QARIS[qi].id === qs) qariIdx = qi; } } catch (e) {}
   function pad3(n) { return ('00' + n).slice(-3); }
-  function verseUrl(surah, ayah) { return AY + QARIS[qariIdx].dir + '/' + pad3(surah) + pad3(ayah) + '.mp3'; }", 'qaris')
+  function verseUrl(surah, ayah) { return AY + QARIS[qariIdx].dir + '/' + pad3(surah) + pad3(ayah) + '.mp3'; }''', 'qaris')
 
-s = rep(s, "    audio.src = P.verses[idx].audio;", "    audio.src = verseUrl(P.surah, P.verses[idx].n);", 'src')
+s = rep(s, '    audio.src = P.verses[idx].audio;', '    audio.src = verseUrl(P.surah, P.verses[idx].n);', 'src')
 
-s = rep(s, u"      '<div class=\"ayp-head\"><button class=\"ayp-close\" aria-label=\"بستن\">✕</button>' +",
-        u"      '<div class=\"ayp-head\"><button class=\"ayp-close\" aria-label=\"بستن\">✕</button>' +
-      '<button class=\"ayp-home\" aria-label=\"بازگشت به صفحهٔ اصلی\">⌂ خانه</button>' +", 'head')
+s = rep(s, '''      '<div class="ayp-head"><button class="ayp-close" aria-label="\u0628\u0633\u062A\u0646">\u2715</button>' +''',
+'''      '<div class="ayp-head"><button class="ayp-close" aria-label="\u0628\u0633\u062A\u0646">\u2715</button>' +
+      '<button class="ayp-home" aria-label="\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0635\u0641\u062D\u0647\u0654 \u0627\u0635\u0644\u06CC">\u2302 \u062E\u0627\u0646\u0647</button>' +''', 'head')
 
-s = rep(s, u"      '<div class=\"ayp-bar\"><button class=\"ayp-back\">→ فهرست</button><div class=\"ayp-bar-t\" id=\"aypViewTitle\"></div></div>' +
-      '<div class=\"ayp-tools\">",
-        u"      '<div class=\"ayp-bar\"><button class=\"ayp-back\">→ فهرست</button><div class=\"ayp-bar-t\" id=\"aypViewTitle\"></div><button class=\"ayp-home2\">⌂ خانه</button></div>' +
-      '<div class=\"ayp-qari\"><span>🎙️ قاری</span><select id=\"aypQari\" aria-label=\"انتخاب قاری\"></select></div>' +
-      '<div class=\"ayp-tools\">", 'bar')
+s = rep(s, '''      '<div class="ayp-bar"><button class="ayp-back">\u2192 \u0641\u0647\u0631\u0633\u062A</button><div class="ayp-bar-t" id="aypViewTitle"></div></div>' +
+      '<div class="ayp-tools">''',
+'''      '<div class="ayp-bar"><button class="ayp-back">\u2192 \u0641\u0647\u0631\u0633\u062A</button><div class="ayp-bar-t" id="aypViewTitle"></div><button class="ayp-home2">\u2302 \u062E\u0627\u0646\u0647</button></div>' +
+      '<div class="ayp-qari"><span>🎙️ \u0642\u0627\u0631\u06CC</span><select id="aypQari" aria-label="\u0627\u0646\u062A\u062E\u0627\u0628 \u0642\u0627\u0631\u06CC"></select></div>' +
+      '<div class="ayp-tools">''', 'bar')
 
 s = rep(s, "    panel.querySelector('.ayp-back').onclick = function(){ stopAudio(); showList(); };",
-        u"    panel.querySelector('.ayp-back').onclick = function(){ stopAudio(); showList(); };
+'''    panel.querySelector('.ayp-back').onclick = function(){ stopAudio(); showList(); };
     panel.querySelector('.ayp-home').onclick = goHome;
     panel.querySelector('.ayp-home2').onclick = goHome;
     var sel = panel.querySelector('#aypQari');
@@ -249,76 +259,52 @@ s = rep(s, "    panel.querySelector('.ayp-back').onclick = function(){ stopAudio
       try { localStorage.setItem('ayp-qari', QARIS[qariIdx].id); } catch(e){}
       setMeta();
       if (P.i >= 0) playVerse(P.i);
-      toast('قاری: ' + QARIS[qariIdx].name);
+      toast('\u0642\u0627\u0631\u06CC: ' + QARIS[qariIdx].name);
     };
-    setMeta();", 'wire')
+    setMeta();''', 'wire')
 
-s = rep(s, u"    if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.metadata = new window.MediaMetadata({ title: 'سورهٔ ' + meta[1], artist: 'آوانشان', album: 'تلاوت مشاری العفاسی' }); } catch(e){}
-    }", "    setMeta();", 'meta')
+s = rep(s, '''    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.metadata = new window.MediaMetadata({ title: '\u0633\u0648\u0631\u0647\u0654 ' + meta[1], artist: '\u0622\u0648\u0627\u0646\u0634\u0627\u0646', album: '\u062A\u0644\u0627\u0648\u062A \u0645\u0634\u0627\u0631\u06CC \u0627\u0644\u0639\u0641\u0627\u0633\u06CC' }); } catch(e){}
+    }''', '    setMeta();', 'meta')
 
 s = rep(s, "          return { n: a.numberInSurah, text: a.text, tr: (tr[k] && tr[k].text) || '', audio: CDN + a.number + '.mp3' };",
         "          return { n: a.numberInSurah, text: a.text, tr: (tr[k] && tr[k].text) || '' };", 'verse')
 
-s = rep(s, "  function showList(){",
-        u"  function goHome(){
+s = rep(s, '  function showList(){',
+'''  function goHome(){
     close();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
     try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
   }
   function setMeta(){
-    var meta = (SURAHS && curSurah && SURAHS[curSurah - 1]) || (curSurah ? [curSurah, 'سوره', 0, 1] : null);
+    var meta = (SURAHS && curSurah && SURAHS[curSurah - 1]) || (curSurah ? [curSurah, '\u0633\u0648\u0631\u0647', 0, 1] : null);
     if (!meta || !('mediaSession' in navigator)) return;
-    try { navigator.mediaSession.metadata = new window.MediaMetadata({ title: 'سورهٔ ' + meta[1], artist: QARIS[qariIdx].name, album: 'آیه‌یار' }); } catch(e){}
+    try { navigator.mediaSession.metadata = new window.MediaMetadata({ title: '\u0633\u0648\u0631\u0647\u0654 ' + meta[1], artist: QARIS[qariIdx].name, album: '\u0622\u06CC\u0647\u200C\u06CC\u0627\u0631' }); } catch(e){}
   }
 
-  function showList(){", 'home')
+  function showList(){''', 'home')
 
-s = rep(s, "  function loop(){ fab(); patchKidsSoundButton(); decorate(); }",
-        u"  function homeFab(){
+s = rep(s, '  function loop(){ fab(); patchKidsSoundButton(); decorate(); }',
+'''  function homeFab(){
     if (document.getElementById('aypHomeFab')) return;
     var b = el('button','ayp-homefab');
     b.id = 'aypHomeFab';
-    b.setAttribute('aria-label','بازگشت به صفحهٔ اصلی');
-    b.innerHTML = '<span>⌂</span>خانه';
+    b.setAttribute('aria-label','\u0628\u0627\u0632\u06AF\u0634\u062A \u0628\u0647 \u0635\u0641\u062D\u0647\u0654 \u0627\u0635\u0644\u06CC');
+    b.innerHTML = '<span>\u2302</span>\u062E\u0627\u0646\u0647';
     b.onclick = goHome;
     document.body.appendChild(b);
   }
-  function loop(){ fab(); homeFab(); patchKidsSoundButton(); decorate(); }", 'fab')
+  function loop(){ fab(); homeFab(); patchKidsSoundButton(); decorate(); }''', 'fab')
 
-s = rep(s, u"  function start(){
-    loop();",
-        u"  window.addEventListener('scroll', function(){
+s = rep(s, '''  function start(){
+    loop();''',
+'''  window.addEventListener('scroll', function(){
     var b = document.getElementById('aypHomeFab');
     if (b) b.classList.toggle('show', window.scrollY > 380);
   }, { passive: true });
 
   function start(){
-    loop();", 'scroll')
-write(p, s)
-
-p = 'kids.html'
-s = read(p)
-s = rep(s, '<script>', '<script src="./ay-say.js"></script>\n<script>', 'kidsscript')
-
-s = rep(s, u"""const AUDIO={};let ac;
-function speak(t,rate=.8){if(!S.snd)return;speechSynthesis.cancel();if(AUDIO[t]){new Audio(AUDIO[t]).play();return}
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;speechSynthesis.speak(u)}""",
-        u"""const AUDIO={};let ac;
-function speak(t,rate=.8){if(!S.snd){toast('صدا خاموش است؛ دکمهٔ 🔊 بالای صفحه را بزن');return}
-if(AUDIO[t]){try{speechSynthesis.cancel()}catch(e){}new Audio(AUDIO[t]).play();return}
-if(window.AySay&&window.AySay.say(t,rate))return;
-try{speechSynthesis.cancel()}catch(e){}
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;speechSynthesis.speak(u)}""", 'kidsspeak')
-
-s = rep(s, "function go(v,a,b){cur=v;",
-        "function go(v,a,b){cur=v;try{speechSynthesis.cancel();if(window.AySay)window.AySay.stop()}catch(e){}", 'kidsgo')
-
-s = rep(s, u"""const head=()=>`<div class="top"><span class="chip">🪙 ${S.coins}</span>""",
-        u"""const head=()=>`<div class="top"><a class="chip" href="./index.html" style="text-decoration:none;color:inherit">🏠 خانهٔ آیه‌یار</a><span class="chip">🪙 ${S.coins}</span>""", 'kidshead')
-
-s = rep(s, "const say=(t,rate=.8)=>new Promise(r=>{if(!S.snd)return r(0);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;const t0=Date.now();u.onend=()=>r(Date.now()-t0);u.onerror=()=>r(0);speechSynthesis.speak(u)});",
-        "const say=(t,rate=.8)=>new Promise(r=>{if(!S.snd)return r(0);const t0=Date.now();if(window.AySay&&window.AySay.say(t,rate)){setTimeout(()=>r(Date.now()-t0),1200);return}r(0)});", 'kidssay')
+    loop();''', 'scroll')
 write(p, s)
 
 print('patched ok')
