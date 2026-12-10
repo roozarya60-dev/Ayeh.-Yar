@@ -1,5 +1,7 @@
-/* Avaneshan - safe sound engine (Ayeh-Yar) v2
-   Order: 1) local mp3 (letters, kids words) 2) recitation 3) net voice 4) device voice */
+/* Avaneshan - safe sound engine (Ayeh-Yar) v3
+   Order: 1) local mp3 (letter, letter+haraka+shadda, kid words)
+          2) the bare letter file (never silent for a known letter)
+          3) recitation 4) net voice 5) device voice */
 (function () {
   'use strict';
   var WORDS = null;
@@ -9,7 +11,6 @@
   var token = 0;
 
   var LETTERS = '\u0627\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u0623\u0625\u0622\u0629\u0649\u0624\u0626';
-  var HARAKAT = '\u064E\u0650\u064F\u0652';
 
   function norm(t) {
     return (t || '').replace(/[\u0610-\u061A\u064B-\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -35,21 +36,33 @@
     while (h.length < 4) h = '0' + h;
     return h;
   }
-
-  /* letter, syllable or word we ship as a file: ./letters/ and ./words/ */
-  function localUrl(t) {
-    var chars = String(t || '').replace(/[\u0640\s]/g, '').split('');
-    if (chars.length < 1 || chars.length > 14) return null;
-    for (var j = 0; j < chars.length; j++) {
-      var c = chars[j];
-      if (!/[\u0621-\u064A\u0671]/.test(c) && !/[\u064B-\u0652\u0670]/.test(c)) return null;
-    }
+  function isMark(c) { return /[\u064B-\u0652\u0670]/.test(c); }
+  function isArLetter(c) { return /[\u0621-\u064A\u0671]/.test(c); }
+  function path(dir, chars) {
     var out = [];
     for (var i = 0; i < chars.length; i++) out.push(hex4(chars[i]));
-    var id = out.join('-');
-    if (chars.length === 1) return LETTERS.indexOf(chars[0]) > -1 ? './letters/' + id + '.mp3' : './words/' + id + '.mp3';
-    if (chars.length === 2 && HARAKAT.indexOf(chars[1]) > -1 && LETTERS.indexOf(chars[0]) > -1) return './letters/' + id + '.mp3';
-    return './words/' + id + '.mp3';
+    return './' + dir + '/' + out.join('-') + '.mp3';
+  }
+
+  /* every local file that may hold this sound, best first */
+  function localUrls(t) {
+    var res = [];
+    var chars = String(t || '').replace(/[\u0640\s\u200c]/g, '').split('');
+    if (!chars.length || chars.length > 16) return res;
+    var i;
+    for (i = 0; i < chars.length; i++) {
+      if (!isArLetter(chars[i]) && !isMark(chars[i])) return res;
+    }
+    if (LETTERS.indexOf(chars[0]) > -1) {
+      var onlyMarksAfter = true;
+      for (i = 1; i < chars.length; i++) if (!isMark(chars[i])) onlyMarksAfter = false;
+      if (onlyMarksAfter) {
+        res.push(path('letters', chars));
+        if (chars.length > 1) res.push(path('letters', [chars[0]]));
+      }
+    }
+    if (chars.length > 1) res.push(path('words', chars));
+    return res;
   }
 
   function deviceSpeak(t, rate) {
@@ -66,30 +79,13 @@
     try { engine.speak(u); return true; } catch (e) { return false; }
   }
 
-  function toast(msg) {
-    try {
-      var d = document.createElement('div');
-      d.textContent = msg;
-      d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b3b2f;color:#fff;' +
-        'padding:10px 16px;border-radius:12px;font-family:Vazirmatn,sans-serif;font-size:14px;z-index:99999;direction:rtl';
-      document.body.appendChild(d);
-      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
-    } catch (e) {}
-  }
-
   function playChain(urls, text, rate) {
     var my = ++token;
     var i = 0;
 
-    function fallback() {
-      if (my !== token) return;
-      token++;
-      if (!deviceSpeak(text, rate)) toast('\u0635\u062F\u0627 \u067E\u062E\u0634 \u0646\u0634\u062F\u061B \u0627\u06CC\u0646\u062A\u0631\u0646\u062A \u0631\u0627 \u0686\u06A9 \u06A9\u0646');
-    }
-
     function step() {
       if (my !== token) return;
-      if (i >= urls.length) { fallback(); return; }
+      if (i >= urls.length) { deviceSpeak(text, rate); return; }
       var url = urls[i++];
       var settled = false;
       var timer = null;
@@ -125,9 +121,7 @@
     var t = String(text || '').normalize('NFC').replace(/\u200c/g, '').trim();
     if (!t) return false;
     loadWords();
-    var urls = [];
-    var local = localUrl(t);
-    if (local) urls.push(local);
+    var urls = localUrls(t);
     var n = norm(t);
     if (n && n.indexOf(' ') === -1 && WORDS[n]) urls.push(WORDS[n]);
     urls.push(ttsUrl(t));
