@@ -7,6 +7,7 @@ on:
       - 'tools/gen-letters.py'
       - 'tools/gen-words.py'
       - 'tools/patch-kids.py'
+      - 'tools/gen-male.py'
 
 permissions:
   contents: write
@@ -20,6 +21,11 @@ jobs:
         run: python3 tools/gen-letters.py
       - name: make word sounds
         run: python3 tools/gen-words.py
+      - name: male arabic voice
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet edge-tts
+          python3 tools/gen-male.py
       - name: patch kids and service worker
         run: python3 tools/patch-kids.py
       - name: commit
