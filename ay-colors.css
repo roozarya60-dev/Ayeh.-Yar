@@ -1,0 +1,11 @@
+/* آوانشان — اصلاح رنگ هیرو (روشن، رنگی، خوانا) */
+.hero-panel::before{background:none!important;opacity:0!important}
+.hero-panel::after{background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.8) 0,rgba(255,255,255,0) 42%),radial-gradient(circle at 12% 90%,rgba(255,255,255,.6) 0,rgba(255,255,255,0) 45%)!important;opacity:1!important}
+.hero-panel,.hero-panel p,.hero-panel span,.hero-panel strong,.hero-panel small,.hero-panel div,.hero-panel button{color:#123f3a!important}
+.hero-panel h1,.hero-panel h2{color:transparent!important;-webkit-text-fill-color:transparent!important;background:linear-gradient(90deg,#0f766e,#16a34a 25%,#ea580c 50%,#be123c 75%,#6d28d9 100%)!important;background-size:280% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+.hero-panel .ayp-sp.s1{color:#f59e0b!important}
+.hero-panel .ayp-sp.s2{color:#e11d48!important}
+.hero-panel .ayp-sp.s3{color:#0ea5e9!important}
+.hero-panel .primary-button{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.hero-panel .secondary-button{color:#9f1239!important;-webkit-text-fill-color:#9f1239!important}
+.hero-panel svg{color:inherit}
