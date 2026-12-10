@@ -1,5 +1,6 @@
 import os, subprocess, time, urllib.parse
 
+# run 2 - letters for kids section
 letters = "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي أ إ آ ة ى ؤ ئ".split()
 harakat = ["", "\u064E", "\u0650", "\u064F", "\u0652"]
 base = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&ttsspeed=0.85&q="

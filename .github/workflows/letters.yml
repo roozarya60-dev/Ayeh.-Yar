@@ -23,5 +23,6 @@ jobs:
           git config user.name "ayehyar-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "Add letter sound files and kids sound patch" || echo "nothing to commit"
-          git push
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Add letter sound files and kids sound patch"; fi
+          git pull --rebase origin main || true
+          git push origin HEAD:main
