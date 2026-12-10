@@ -5,11 +5,14 @@ new_say = "const say=(t,rate=.8)=>new Promise(r=>{if(!S.snd)return r(0);if(windo
 
 old_letters = "$('#let').innerHTML=`<div class=\"ar\" style=\"direction:rtl\">${clus(w).map(c=>`<button class=\"letter\" onclick=\"speak('${c}',.6)\">${c}</button>`).join('')}</div><button class=\"btn y\" style=\"margin-top:8px\" onclick=\"speak('${w}')\">🧲 بچسبان</button>`"
 
+spell_btn = "<button class=\"btn\" style=\"margin-top:8px;margin-inline-start:8px;background:#c9f3d8\" onclick=\"AySpell('${w}')\">📢 هجی کن و کلمه را بخوان</button>"
+
 new_letters = ("$('#let').innerHTML=`<div class=\"ar\" style=\"direction:rtl\">"
                "${clus(w).map(c=>`<span class=\"aypair\"><button class=\"letter\" onclick=\"speak('${c}',.6)\">${c}</button>"
                "<button class=\"aysnd\" onclick=\"event.stopPropagation();speak('${c}',.6)\">🔊</button></span>`).join('')}</div>"
                "<button class=\"btn y\" style=\"margin-top:8px\" onclick=\"speak('${w}')\">🧲 بچسبان</button>"
-               "<button class=\"btn g\" style=\"margin-top:8px;margin-inline-start:8px\" onclick=\"speak('${w}',.7)\">🗣️ کلمه را بشنو</button>`")
+               "<button class=\"btn g\" style=\"margin-top:8px;margin-inline-start:8px\" onclick=\"speak('${w}',.7)\">🗣️ کلمه را بشنو</button>"
+               + spell_btn + "`")
 
 css = '<style>.aypair{display:inline-flex;align-items:center;gap:3px;margin:4px}.aysnd{border:0;background:#ffe9b8;border-radius:10px;padding:4px 6px;font-size:.95rem;cursor:pointer}</style>'
 
@@ -32,9 +35,27 @@ else:
     if n == 1:
         s = s.replace(old_letters, new_letters)
 
+# add the spell button to an already patched letters block
+if "aysnd" in s and "AySpell" not in s:
+    anchor = '🗣️ کلمه را بشنو</button>`'
+    if anchor in s:
+        s = s.replace(anchor, '🗣️ کلمه را بشنو</button>' + spell_btn + '`', 1)
+        print("spell button added")
+    else:
+        print("spell anchor not found")
+
 if ".aysnd{" not in s and "</head>" in s:
     s = s.replace("</head>", css + "</head>", 1)
     print("css added")
+
+# load the spell helper on the kids page
+if "ay-spell.js" not in s:
+    tag = '<script src="ay-spell.js?v=1"></script>'
+    if "</body>" in s:
+        s = s.replace("</body>", tag + "</body>", 1)
+    else:
+        s = s + tag
+    print("spell script added")
 
 # praise words: آفرین و تبارک الله به جای «دمت گرم»
 if "دمت گرم" in s:
@@ -45,15 +66,15 @@ io.open(p, "w", encoding="utf-8").write(s)
 
 for f in ["kids.html", "index.html"]:
     t = io.open(f, encoding="utf-8").read()
-    t2 = re.sub(r"ay-say\.js\?v=\d+", "ay-say.js?v=5", t)
+    t2 = re.sub(r"ay-say\.js\?v=\d+", "ay-say.js?v=6", t)
     if t2 == t:
-        t2 = t.replace('ay-say.js"', 'ay-say.js?v=5"')
+        t2 = t.replace('ay-say.js"', 'ay-say.js?v=6"')
     if t2 != t:
         io.open(f, "w", encoding="utf-8").write(t2)
         print("versioned script in", f)
 
 q = "sw.js"
 w = io.open(q, encoding="utf-8").read()
-w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v12", w)
+w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v13", w)
 io.open(q, "w", encoding="utf-8").write(w)
 print("done")

@@ -14,13 +14,21 @@ marks = ["", fatha, kasra, damma, sukun, t1, t2, t3,
          shadda, shadda + fatha, shadda + kasra, shadda + damma,
          shadda + t1, shadda + t2, shadda + t3]
 
+# a lone letter is read as its sound (b + fatha = "ba"), not as its name like "lam"
+spoken = {"ا": "آ", "أ": "أَ", "إ": "إِ", "آ": "آ", "ء": "أَ", "ة": "ةَ", "ى": "ىَ", "ؤ": "ؤَ", "ئ": "ئَ"}
+
+def text_for(L, h):
+    if h:
+        return L + h
+    return spoken.get(L, L + fatha)
+
 base = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&ttsspeed=0.85&q="
 os.makedirs("letters", exist_ok=True)
 bad = []
 for L in letters:
     for h in marks:
-        s = L + h
-        hexid = "-".join("%04X" % ord(c) for c in s)
+        s = text_for(L, h)
+        hexid = "-".join("%04X" % ord(c) for c in (L + h))
         out = "letters/%s.mp3" % hexid
         ok = False
         for attempt in range(4):
