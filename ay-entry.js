@@ -11,8 +11,7 @@
     var b = t.closest('button, a');
     if (!b) return;
     var txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
-    var isEntry = /^شروع قرائت/.test(txt) || txt === 'قرائت' || /\(کامل\)/.test(txt) && /شهر بازی/.test(txt);
-    if (!isEntry) return;
+    if (!/^شروع قرائت/.test(txt) && txt !== 'قرائت') return;
     if (openPanel()) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();
