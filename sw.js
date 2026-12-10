@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ayehyar-shell-v16';
+const CACHE_NAME = 'ayehyar-shell-v17';
 const APP_SHELL = ['./index.html', './app.js', './app.css', './kids.html', './learn.html', './learn-data.js', './ay-learn.js', './manifest.webmanifest', './refresh.css', './ay-plus.css', './ay-plus.js', './ay-more.js', './ay-more.css', './ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css', './learning-audio.js', './learning-clips.js'];
 
 self.addEventListener('install', (event) => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, { cache: 'no-cache' });
       if (response.ok && shell) await cache.put(shell, response.clone()).catch(() => {});
       return response;
     } catch {
