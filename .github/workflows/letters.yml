@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'tools/gen-letters.py'
-      - 'tools/gen-words.py'
-      - 'tools/patch-kids.py'
-      - 'tools/gen-male.py'
+      - 'tools/build-letter-clips.py'
+      - 'tools/apply-qari-edits.py'
+      - 'tools/apply-qari-edits-pick.py'
+      - '.github/workflows/letters.yml'
 
 permissions:
   contents: write
@@ -17,22 +17,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: make letter sounds
-        run: python3 tools/gen-letters.py
-      - name: make word sounds
-        run: python3 tools/gen-words.py
-      - name: male arabic voice
-        continue-on-error: true
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: apply the reciter sound edits
         run: |
-          python3 -m pip install --quiet edge-tts
-          python3 tools/gen-male.py
-      - name: patch kids and service worker
-        run: python3 tools/patch-kids.py
-      - name: commit
+          python3 tools/apply-qari-edits.py
+          python3 tools/apply-qari-edits-pick.py
+
+      - name: build real letter clips from the reciter
+        run: python3 tools/build-letter-clips.py
+
+      - name: commit the clips back to main
         run: |
           git config user.name "ayehyar-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Add letter and word sound files"; fi
+          git diff --cached --stat | tail -5
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "کلیپ واقعی حروف با صدای قاری + قاری جدا برای هر سوره"
           git pull --rebase origin main || true
           git push origin HEAD:main
