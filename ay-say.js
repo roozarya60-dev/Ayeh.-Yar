@@ -1,5 +1,8 @@
-/* Avaneshan - safe sound engine (Ayeh-Yar)
-   Layers: 1) real word recitation 2) Arabic voice from the net 3) device voice.
+/* Avaneshan - safe sound engine (Ayeh-Yar) v2
+   Order: 1) letter files inside the site (always works)
+          2) real word recitation
+          3) Arabic voice from the net
+          4) device voice
    So letters and words have sound even on a phone with no Arabic voice. */
 (function () {
   'use strict';
@@ -7,6 +10,10 @@
   var player = new Audio();
   player.preload = 'auto';
   var token = 0;
+
+  /* letters we ship as mp3 inside ./letters/ (letter, letter+fatha, +kasra, +damma, +sukun) */
+  var LETTERS = '\u0627\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u0623\u0625\u0622\u0629\u0649\u0624\u0626';
+  var HARAKAT = '\u064E\u0650\u064F\u0652';
 
   function norm(t) {
     return (t || '').replace(/[\u0610-\u061A\u064B-\u0670\u06D6-\u06ED\u0640]/g, '')
@@ -27,6 +34,23 @@
   }
   function hasHarek(t) { return /[\u064B-\u0650]/.test(t); }
 
+  function hex4(c) {
+    var h = c.charCodeAt(0).toString(16).toUpperCase();
+    while (h.length < 4) h = '0' + h;
+    return h;
+  }
+
+  /* a single letter, or a letter with one haraka, that we have as a file */
+  function localUrl(t) {
+    var chars = String(t || '').replace(/[\u0640\s]/g, '').split('');
+    if (chars.length < 1 || chars.length > 2) return null;
+    if (LETTERS.indexOf(chars[0]) === -1) return null;
+    if (chars.length === 2 && HARAKAT.indexOf(chars[1]) === -1) return null;
+    var out = [];
+    for (var i = 0; i < chars.length; i++) out.push(hex4(chars[i]));
+    return './letters/' + out.join('-') + '.mp3';
+  }
+
   function deviceSpeak(t, rate) {
     var engine = window.speechSynthesis;
     if (!engine || !window.SpeechSynthesisUtterance) return false;
@@ -41,21 +65,54 @@
     try { engine.speak(u); return true; } catch (e) { return false; }
   }
 
-  function playUrl(url, text, rate) {
-    var my = ++token;
-    try { player.pause(); } catch (e) {}
-    player.src = url;
-    var done = false;
-    var fail = function () {
-      if (done || my !== token) return;
-      done = true;
-      deviceSpeak(text, rate);
-    };
-    player.onerror = fail;
+  function toast(msg) {
     try {
-      var p = player.play();
-      if (p && p.catch) p.catch(fail);
-    } catch (e) { fail(); }
+      var d = document.createElement('div');
+      d.textContent = msg;
+      d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b3b2f;color:#fff;' +
+        'padding:10px 16px;border-radius:12px;font-family:Vazirmatn,sans-serif;font-size:14px;z-index:99999;direction:rtl';
+      document.body.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+    } catch (e) {}
+  }
+
+  /* try each url in turn; if all fail, use the device voice */
+  function playChain(urls, text, rate) {
+    var my = ++token;
+    var i = 0;
+
+    function fallback() {
+      if (my !== token) return;
+      token++;
+      if (!deviceSpeak(text, rate)) toast('\u0635\u062F\u0627 \u067E\u062E\u0634 \u0646\u0634\u062F\u061B \u0627\u06CC\u0646\u062A\u0631\u0646\u062A \u0631\u0627 \u0686\u06A9 \u06A9\u0646');
+    }
+
+    function step() {
+      if (my !== token) return;
+      if (i >= urls.length) { fallback(); return; }
+      var url = urls[i++];
+      var settled = false;
+      var timer = null;
+      function go() {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        player.onerror = null;
+        player.onplaying = null;
+        try { player.pause(); } catch (e) {}
+        step();
+      }
+      try { player.pause(); } catch (e) {}
+      player.src = url;
+      player.onerror = go;
+      player.onplaying = function () { settled = true; if (timer) clearTimeout(timer); };
+      timer = setTimeout(function () { if (!settled && player.readyState < 3) go(); }, 3500);
+      try {
+        var p = player.play();
+        if (p && p.catch) p.catch(function () { go(); });
+      } catch (e) { go(); }
+    }
+    step();
   }
 
   function ttsUrl(text) {
@@ -65,12 +122,16 @@
   }
 
   function say(text, rate) {
-    var t = String(text || '').normalize('NFC').trim();
+    var t = String(text || '').normalize('NFC').replace(/\u200c/g, '').trim();
     if (!t) return false;
     loadWords();
+    var urls = [];
+    var local = localUrl(t);
+    if (local) urls.push(local);
     var n = norm(t);
-    if (n && n.indexOf(' ') === -1 && WORDS[n]) { playUrl(WORDS[n], t, rate); return true; }
-    playUrl(ttsUrl(t), t, rate);
+    if (n && n.indexOf(' ') === -1 && WORDS[n]) urls.push(WORDS[n]);
+    urls.push(ttsUrl(t));
+    playChain(urls, t, rate);
     return true;
   }
 
@@ -84,33 +145,28 @@
 
   function hookAudio() {
     var LA = window.LearningAudio;
-    if (!LA || LA.__aySay) return;
+    if (!LA || LA.__aySay) return true;
     var orig = LA.speak;
     LA.speak = function (text) {
       if (window.AySay.say(text)) return Promise.resolve(600);
       return orig.apply(LA, arguments);
     };
     LA.__aySay = true;
+    return true;
   }
-  hookAudio();
-  var tries = 0;
-  var timer = setInterval(function () {
-    hookAudio();
-    if (window.LearningAudio && window.LearningAudio.__aySay) clearInterval(timer);
-    if (++tries > 60) clearInterval(timer);
-  }, 300);
 
   function kidsPage() { return /kids\.html$/.test(location.pathname); }
 
   function wrapKids() {
-    if (!kidsPage()) return;
+    if (!kidsPage()) return true;
+    var ok = true;
     if (typeof window.speak === 'function' && !window.speak.__aySay) {
       var origSpeak = window.speak;
       var wrapped = function (t, rate) {
         var on = 1;
         try { if (typeof S !== 'undefined' && S && 'snd' in S) on = S.snd; } catch (e) {}
         if (!on) {
-          try { if (window.toast) window.toast('\u0635\u062F\u0627 \u062E\u0627\u0645\u0648\u0634 \u0627\u0633\u062A\u061B \u062F\u06A9\u0645\u0647\u0654 \uD83D\uDD0A \u0631\u0627 \u0628\u0632\u0646'); } catch (e) {}
+          try { if (window.toast) window.toast('\u0635\u062F\u0627 \u062E\u0627\u0645\u0648\u0634 \u0627\u0633\u062A\u061B \u062F\u06A9\u0645\u0647\u0654 \u0635\u062F\u0627 \u0631\u0627 \u0628\u0632\u0646'); } catch (e) {}
           return;
         }
         if (window.AySay.say(t, rate)) return;
@@ -118,7 +174,8 @@
       };
       wrapped.__aySay = true;
       window.speak = wrapped;
-    }
+    } else if (typeof window.speak !== 'function' || !window.speak.__aySay) ok = false;
+
     if (typeof window.go === 'function' && !window.go.__aySay) {
       var origGo = window.go;
       var goWrapped = function () {
@@ -128,6 +185,7 @@
       goWrapped.__aySay = true;
       window.go = goWrapped;
     }
+
     var tops = document.querySelectorAll('.top');
     for (var i = 0; i < tops.length; i++) {
       if (tops[i].querySelector('.ay-homechip')) continue;
@@ -140,11 +198,22 @@
       a.textContent = '\uD83C\uDFE0 \u062E\u0627\u0646\u0647\u0654 \u0622\u06CC\u0647\u200C\u06CC\u0627\u0631';
       tops[i].insertBefore(a, tops[i].firstChild);
     }
+    return ok;
   }
 
+  function tick() {
+    var a = hookAudio();
+    var b = wrapKids();
+    return a && b;
+  }
+  tick();
+  var tries = 0;
+  var timer = setInterval(function () {
+    if (tick() || ++tries > 80) clearInterval(timer);
+  }, 250);
+
   if (kidsPage()) {
-    wrapKids();
-    try { new MutationObserver(wrapKids).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    try { new MutationObserver(function () { tick(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
   window.addEventListener('pagehide', stop);
 })();
