@@ -155,8 +155,9 @@
       var st = rows[i].querySelector('.aymw-star');
       if (!st) continue;
       var on = isMarked(S.surah, (+rows[i].dataset.i || 0) + 1);
-      st.classList.toggle('on', on);
-      st.textContent = on ? '★' : '☆';
+      var want = on ? '★' : '☆';
+      if (st.textContent !== want) st.textContent = want;
+      if (st.classList.contains('on') !== on) st.classList.toggle('on', on);
     }
   }
   function toggleMark(s, a, btn) {
@@ -465,10 +466,16 @@
     decorateRows();
     learnAudio();
   }
+  var pending = false;
+  function loopSoon() {
+    if (pending) return;
+    pending = true;
+    setTimeout(function () { pending = false; try { loop(); } catch (e) {} }, 300);
+  }
   function start() {
     loop();
-    setInterval(loop, 1500);
-    try { new MutationObserver(loop).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(loopSoon, 2000);
+    try { new MutationObserver(loopSoon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.AyMore = { gotoVerse: gotoVerse, marks: marks, openMarks: openMarks };
