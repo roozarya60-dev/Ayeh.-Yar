@@ -1,0 +1,109 @@
+/* آوانشان — لایهٔ رنگ، انیمیشن و پنل سوره‌ها (نسخهٔ ۴) */
+:root{--ayp-ink:#0f2b28}
+html.ayp-lock,html.ayp-lock body{overflow:hidden!important}
+
+/* ---- هیرو رنگی و متحرک ---- */
+.hero-panel{position:relative;overflow:hidden;border-radius:32px!important;background:radial-gradient(120% 120% at 85% 0%,#ffe9a8 0%,#ffd0e0 32%,#cdeffd 62%,#d8ffe9 100%)!important;background-size:220% 220%!important;animation:ayp-hero 16s ease-in-out infinite;box-shadow:0 24px 60px -28px rgba(14,116,144,.55),inset 0 0 0 1px rgba(255,255,255,.55)!important;color:var(--ayp-ink)!important}
+@keyframes ayp-hero{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero-panel h1,.hero-panel h2{background:linear-gradient(90deg,#0f766e,#16a34a 25%,#f59e0b 50%,#e11d48 75%,#7c3aed 100%);background-size:280% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:ayp-flow 9s linear infinite}
+@keyframes ayp-flow{to{background-position:280% 0}}
+.ayp-deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.ayp-deco .ayp-b{position:absolute;border-radius:50%;filter:blur(26px);opacity:.55;animation:ayp-float 9s ease-in-out infinite}
+.ayp-deco .b1{width:170px;height:170px;background:#fbbf24;top:-50px;right:-30px}
+.ayp-deco .b2{width:150px;height:150px;background:#34d399;bottom:-60px;left:-20px;animation-delay:-3s}
+.ayp-deco .b3{width:120px;height:120px;background:#a78bfa;top:38%;left:42%;animation-delay:-6s}
+@keyframes ayp-float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-16px,0) scale(1.08)}}
+.ayp-deco .ayp-sp{position:absolute;color:#f59e0b;font-size:18px;animation:ayp-twinkle 3.4s ease-in-out infinite;text-shadow:0 0 14px rgba(245,158,11,.7)}
+.ayp-deco .s1{top:16%;right:12%}
+.ayp-deco .s2{bottom:20%;right:34%;animation-delay:-1.2s;color:#e11d48}
+.ayp-deco .s3{top:58%;left:16%;animation-delay:-2.2s;color:#0ea5e9}
+@keyframes ayp-twinkle{0%,100%{transform:scale(.7) rotate(0);opacity:.5}50%{transform:scale(1.25) rotate(25deg);opacity:1}}
+.primary-button{background:linear-gradient(135deg,#0f766e,#16a34a 45%,#22c55e)!important;box-shadow:0 12px 26px -12px rgba(16,185,129,.9)!important;animation:ayp-pulse 3.6s ease-in-out infinite}
+.secondary-button{background:linear-gradient(135deg,#fff7ed,#ffe4e6)!important;border:1px solid #fecdd3!important;color:#9f1239!important;box-shadow:0 10px 22px -14px rgba(225,29,72,.8)!important}
+@keyframes ayp-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ---- نوار متحرک معرفی بخش‌ها ---- */
+.ayp-ticker{margin:14px 0 4px;overflow:hidden;border-radius:999px;background:linear-gradient(90deg,#ecfeff,#fef9c3,#ffe4e6,#ede9fe,#dcfce7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 10px 24px -18px rgba(15,118,110,.9);direction:ltr}
+.ayp-track{display:flex;gap:26px;width:max-content;padding:8px 14px;animation:ayp-marquee 26s linear infinite}
+.ayp-track span{font-size:12px;font-weight:800;color:#0f766e;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+@keyframes ayp-marquee{to{transform:translateX(-50%)}}
+
+/* ---- کارت‌های بخش‌ها: رنگ و آمدن پله‌پله ---- */
+.feature-card{position:relative;border-radius:24px!important;overflow:hidden;box-shadow:0 16px 34px -26px rgba(15,23,42,.75)!important;transition:transform .35s ease,box-shadow .35s ease;animation:ayp-rise .7s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--ayp-d,0ms)}
+@keyframes ayp-rise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.feature-card::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:linear-gradient(135deg,rgba(14,165,164,.16),rgba(245,158,11,.14),rgba(225,29,72,.14),rgba(124,58,237,.16));opacity:0;transition:opacity .35s ease}
+.feature-card:hover::after,.feature-card:active::after{opacity:1}
+.feature-card:hover{transform:translateY(-4px);box-shadow:0 26px 48px -26px rgba(15,118,110,.55)!important}
+.feature-card:nth-child(1){background:linear-gradient(160deg,#f0fdfa,#ecfeff)!important}
+.feature-card:nth-child(2){background:linear-gradient(160deg,#f5f3ff,#fdf4ff)!important}
+.feature-card:nth-child(3){background:linear-gradient(160deg,#fffbeb,#fff7ed)!important}
+.feature-card:nth-child(4){background:linear-gradient(160deg,#fdf2f8,#fff1f2)!important}
+.feature-card:nth-child(5){background:linear-gradient(160deg,#f0fdf4,#f7fee7)!important}
+.feature-card:nth-child(6){background:linear-gradient(160deg,#eff6ff,#ecfeff)!important}
+.feature-card:nth-child(7){background:linear-gradient(160deg,#fefce8,#fef2f2)!important}
+.feature-card:nth-child(8){background:linear-gradient(160deg,#eef2ff,#f5f3ff)!important}
+.feature-card svg{filter:drop-shadow(0 4px 8px rgba(15,118,110,.25))}
+.stat-card{background:linear-gradient(150deg,#ffffff,#f0fdfa)!important;border-radius:22px!important;box-shadow:0 14px 30px -24px rgba(15,118,110,.8)!important}
+main h2,main h3{position:relative;display:inline-block}
+main h2::after,main h3::after{content:"";position:absolute;bottom:-6px;right:0;height:5px;width:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#f59e0b,#e11d48,#7c3aed);transform-origin:right;animation:ayp-underline 4.5s ease-in-out infinite}
+@keyframes ayp-underline{0%,100%{transform:scaleX(.35);opacity:.65}50%{transform:scaleX(1);opacity:1}}
+
+/* ---- دکمهٔ شناور سوره‌ها ---- */
+.ayp-fab{position:fixed;z-index:60;bottom:84px;left:14px;display:flex;align-items:center;gap:8px;padding:11px 15px;border:0;border-radius:999px;font-family:inherit;font-size:13px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0d9488,#16a34a 50%,#0ea5e9);box-shadow:0 16px 34px -14px rgba(13,148,136,.9),0 0 0 4px rgba(255,255,255,.55);animation:ayp-bob 3.2s ease-in-out infinite}
+.ayp-fab-ic{font-size:15px}
+@keyframes ayp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ---- پنل سوره‌ها ---- */
+.ayp{position:fixed;inset:0;z-index:200;display:none}
+.ayp.open{display:block}
+.ayp-bg{position:absolute;inset:0;background:rgba(8,30,32,.55);backdrop-filter:blur(6px)}
+.ayp-sheet{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#f2fffb,#fff 22%);animation:ayp-up .32s cubic-bezier(.22,1,.36,1)}
+@keyframes ayp-up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+.ayp-head{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 10px;background:linear-gradient(120deg,#0f766e,#16a34a 45%,#0ea5e9);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 18px 30px -22px rgba(15,118,110,.9)}
+.ayp-close{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:12px;font-size:15px;cursor:pointer;flex:none}
+.ayp-head-t h2{margin:2px 0 0;font-size:19px;font-weight:800}
+.ayp-kicker{font-size:11px;opacity:.85}
+.ayp-searchwrap{padding:12px 14px 4px}
+.ayp-searchwrap input{width:100%;padding:12px 14px;border-radius:16px;border:1px solid #ccece3;background:#fff;font-family:inherit;font-size:14px;color:#0f2b28;outline:none}
+.ayp-searchwrap input:focus{border-color:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+.ayp-list{flex:1;overflow:auto;padding:10px 14px 28px;display:grid;gap:8px;align-content:start}
+.ayp-row{display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;padding:11px 12px;border:1px solid #e2f3ee;border-radius:18px;background:#fff;font-family:inherit;box-shadow:0 8px 20px -18px rgba(15,118,110,.9)}
+.ayp-num{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;font-size:12px;font-weight:800;color:#0f766e;background:linear-gradient(135deg,#d1fae5,#a7f3d0)}
+.ayp-row:nth-child(3n+2) .ayp-num{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#6d28d9}
+.ayp-row:nth-child(3n+3) .ayp-num{background:linear-gradient(135deg,#ffe4e6,#fed7aa);color:#be123c}
+.ayp-name{flex:1;display:flex;flex-direction:column;font-size:16px;font-weight:800;color:#0f2b28}
+.ayp-name small{font-size:11px;font-weight:600;color:#64748b;margin-top:2px}
+.ayp-go{color:#94a3b8;font-size:18px}
+.ayp-empty{padding:26px;text-align:center;color:#64748b;font-size:13px}
+.ayp-view{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.ayp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.ayp-back{border:1px solid #ccece3;background:#fff;color:#0f766e;border-radius:12px;padding:7px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ayp-bar-t{font-size:12px;font-weight:700;color:#475569}
+.ayp-tools{display:flex;gap:8px;padding:0 14px 8px}
+.ayp-play{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:13px;font-family:inherit;font-size:14px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0d9488,#16a34a 55%,#22c55e);box-shadow:0 14px 26px -16px rgba(13,148,136,.95)}
+.ayp-play.on{background:linear-gradient(135deg,#e11d48,#f43f5e)}
+.ayp-next{border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;border-radius:16px;padding:13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ayp-progress{height:5px;margin:0 14px 8px;border-radius:99px;background:#e2f3ee;overflow:hidden}
+.ayp-progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22c55e,#f59e0b);transition:width .3s ease}
+.ayp-verses{flex:1;overflow:auto;padding:4px 12px 30px}
+.ayp-v{display:flex;align-items:flex-start;gap:10px;padding:12px;margin-bottom:8px;border-radius:20px;background:#fff;border:1px solid #eef2f7;cursor:pointer}
+.ayp-v.on{background:linear-gradient(160deg,#ecfdf5,#f0fdfa);border-color:#6ee7b7}
+.ayp-vn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:11px;font-weight:800;color:#0f766e;background:#d1fae5}
+.ayp-vt{flex:1;min-width:0}
+.ayp-ar{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:22px;line-height:2.1;color:#0f2b28;margin:0;direction:rtl}
+.ayp-fa{font-size:13px;line-height:1.95;color:#475569;margin:6px 0 0}
+.ayp-vplay{flex:none;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:11px;background:linear-gradient(135deg,#0ea5e9,#0d9488)}
+.ayp-load{display:flex;gap:6px;justify-content:center;padding:40px 0}
+.ayp-load span{width:10px;height:10px;border-radius:50%;background:#34d399;animation:ayp-bounce 1s infinite}
+.ayp-load span:nth-child(2){animation-delay:.15s;background:#fbbf24}
+.ayp-load span:nth-child(3){animation-delay:.3s;background:#f472b6}
+@keyframes ayp-bounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+.ayp-toast{position:fixed;z-index:300;bottom:24px;left:50%;transform:translate(-50%,20px);background:#0f2b28;color:#fff;font-size:12px;padding:10px 16px;border-radius:14px;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none;max-width:88vw;text-align:center}
+.ayp-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- آیکن درست صدا در بخش کودکان ---- */
+.city-sound-button svg{display:none!important}
+.city-sound-button::before{content:'🔊';font-size:17px;line-height:1}
+.city-sound-button[data-ayp="off"]::before{content:'🔇'}
+
+@media (min-width:640px){.ayp-sheet{inset:auto 0 0 0;max-height:92vh;border-radius:26px 26px 0 0}.ayp-fab{bottom:26px;left:26px}}
