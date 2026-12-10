@@ -20,6 +20,10 @@
     'Minshawy_Murattal_128kbps', 'AbdulSamad_64kbps_QuranExplorer.Com', 'MaherAlMuaiqly128kbps', 'Ghamadi_40kbps'];
   var SURAH_FA = [];
   function qariDir() {
+    if (window.AyPlus && window.AyPlus.qariDir) {
+      var d = window.AyPlus.qariDir(S.surah || 0);
+      if (d) return d;
+    }
     var sel = document.getElementById('aypQari');
     var i = sel ? parseInt(sel.value, 10) : 0;
     if (!(i >= 0 && i < QD.length)) i = 0;
@@ -113,8 +117,11 @@
       b.onclick = function (ev) {
         ev.stopPropagation();
         var src = w.a ? 'https://audio.qurancdn.com/' + w.a : '';
-        if (!src) { speakFa(w.t || '', 'ar-SA'); return; }
-        try { var a = new Audio(src); a.play().catch(function () { speakFa(w.t || '', 'ar-SA'); }); } catch (e) {}
+        function fallback() {
+          if (window.AySay) window.AySay.say(w.t || '');
+        }
+        if (!src) { fallback(); return; }
+        try { var a = new Audio(src); a.play().catch(fallback); } catch (e) { fallback(); }
       };
       pop.appendChild(b);
     }).catch(function () {

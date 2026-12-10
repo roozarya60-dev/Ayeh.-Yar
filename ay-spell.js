@@ -4,15 +4,13 @@
   var P = new Audio();
   P.preload = 'auto';
 
-  function hex(c) {
-    var h = c.charCodeAt(0).toString(16).toUpperCase();
-    while (h.length < 4) h = '0' + h;
-    return h;
-  }
-  function ids(s) {
-    var o = [];
-    for (var i = 0; i < s.length; i++) o.push(hex(s.charAt(i)));
-    return o.join('-');
+  /* کلیپ واقعی حرف با صدای قاری (letters/qari)، همان نگاشت ay-say.js */
+  function clip(c) {
+    if (window.AySay && window.AySay.clipKeys) {
+      var k = window.AySay.clipKeys(c);
+      return k.length ? k[0] : '';
+    }
+    return '';
   }
   function isMark(c) { return /[\u064B-\u0655\u0670]/.test(c); }
 
@@ -56,11 +54,13 @@
     var cs = clusters(w), i = 0;
     function next() {
       if (i >= cs.length) {
-        setTimeout(function () { try { if (window.speak) window.speak(w, .7); } catch (e) {} }, 180);
+        setTimeout(function () { try { if (window.AySay) window.AySay.say(w, .7); } catch (e) {} }, 180);
         return;
       }
       var c = cs[i++];
-      play('./letters/' + ids(c) + '.mp3', function () { setTimeout(next, 130); });
+      var u = clip(c);
+      if (!u) { next(); return; }
+      play(u, function () { setTimeout(next, 130); });
     }
     next();
     return true;

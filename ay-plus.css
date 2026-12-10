@@ -122,3 +122,9 @@ main h2::after,main h3::after{content:"";position:absolute;bottom:-6px;right:0;h
 .ayp-homefab span{font-size:15px}
 .ayp-homefab.show{display:inline-flex}
 @media (max-width:420px){.ayp-home,.ayp-home2{padding:7px 9px;font-size:11px}}
+
+/* ---- قاری هر سوره (v6) ---- */
+.ayp-qari{padding:6px 14px 10px;background:linear-gradient(180deg,#f0fdf8,#fff);border-bottom:1px solid #d9f2ea}
+.ayp-qari span{display:flex;flex-direction:column;gap:2px}
+.ayp-qari span small{font-weight:600;color:#5b8c85;font-size:10px;letter-spacing:0}
+.ayp-qari select{min-height:46px;font-size:14px}

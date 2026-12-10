@@ -16,6 +16,18 @@
   var qariIdx = 0;
   try { var qs = localStorage.getItem('ayp-qari'); if (qs) { for (var qi = 0; qi < QARIS.length; qi++) if (QARIS[qi].id === qs) qariIdx = qi; } } catch (e) {}
   function pad3(n) { return ('00' + n).slice(-3); }
+
+  /* قاری هر سوره جدا در حافظه می‌ماند: کلید ay.reciter.<شمارهٔ سوره> */
+  function qKey(s) { return 'ay.reciter.' + s; }
+  function qariIdxFor(s) {
+    var id = null;
+    try { id = s ? localStorage.getItem(qKey(s)) : null; } catch (e) {}
+    if (!id) { try { id = localStorage.getItem('ayp-qari'); } catch (e) {} }
+    for (var i = 0; i < QARIS.length; i++) if (QARIS[i].id === id) return i;
+    return 0;
+  }
+  function qariDirFor(s) { return QARIS[s ? qariIdxFor(s) : qariIdx].dir; }
+
   function verseUrl(surah, ayah) { return AY + QARIS[qariIdx].dir + '/' + pad3(surah) + pad3(ayah) + '.mp3'; }
   var FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
   var ALIAS = {'توحید':112,'اخلاص':112,'حمد':1,'فاتحه':1,'یاسین':36,'یس':36,'رحمن':55,'دهر':76,'ملک':67};
@@ -78,7 +90,7 @@
       '<div class="ayp-list" id="aypList"></div>' +
       '<div class="ayp-view" id="aypView" hidden>' +
       '<div class="ayp-bar"><button class="ayp-back">→ فهرست</button><div class="ayp-bar-t" id="aypViewTitle"></div><button class="ayp-home2">⌂ خانه</button></div>' +
-      '<div class="ayp-qari"><span>🎙️ قاری</span><select id="aypQari" aria-label="انتخاب قاری"></select></div>' +
+      '<div class="ayp-qari"><span>🎙️ قاری این سوره<small>برای همین سوره ذخیره می‌شود</small></span><select id="aypQari" aria-label="انتخاب قاری این سوره"></select></div>' +
       '<div class="ayp-tools"><button class="ayp-play" id="aypPlay"><span class="ayp-ic">▶</span><span class="ayp-pt">پخش کامل سوره</span></button>' +
       '<button class="ayp-next" id="aypNext">سورهٔ بعد ←</button></div>' +
       '<div class="ayp-progress" id="aypProgress"><i></i></div>' +
@@ -105,9 +117,10 @@
     sel.onchange = function(){
       qariIdx = Math.max(0, Math.min(QARIS.length - 1, +sel.value || 0));
       try { localStorage.setItem('ayp-qari', QARIS[qariIdx].id); } catch(e){}
+      if (curSurah) { try { localStorage.setItem(qKey(curSurah), QARIS[qariIdx].id); } catch(e){} }
       setMeta();
-      if (P.i >= 0) playVerse(P.i);
-      toast('قاری: ' + QARIS[qariIdx].name);
+      /* وسط پخش صفحه به هم نمی‌خورد؛ آیهٔ بعدی با قاری تازه پخش می‌شود */
+      toast('قاری این سوره: ' + QARIS[qariIdx].name);
     };
     setMeta();
     panel.querySelector('#aypNext').onclick = function(){ if (curSurah && curSurah < 114) openSurah(curSurah + 1, false); };
@@ -195,6 +208,9 @@
     panel.classList.add('open');
     document.documentElement.classList.add('ayp-lock');
     curSurah = n;
+    qariIdx = qariIdxFor(n);
+    var qsel = panel.querySelector('#aypQari');
+    if (qsel) qsel.value = String(qariIdx);
     var meta = (SURAHS && SURAHS[n - 1]) || [n, 'سوره', 0, 1];
     list.hidden = true;
     panel.querySelector('.ayp-searchwrap').hidden = true;
@@ -328,5 +344,5 @@
     try { new MutationObserver(loop).observe(document.body, { childList: true, subtree: true }); } catch(e){}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.AyPlus = { open: open, playSurah: function(n){ openSurah(n, true); } };
+  window.AyPlus = { open: open, playSurah: function(n){ openSurah(n, true); }, qariDir: qariDirFor, qariIndex: qariIdxFor };
 })();

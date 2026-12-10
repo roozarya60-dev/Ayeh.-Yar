@@ -1,8 +1,28 @@
-const CACHE_NAME = 'ayehyar-shell-v18';
+const CACHE_NAME = 'ayehyar-shell-v19';
+const CLIP_CACHE = 'ayehyar-clips-v1';
 const APP_SHELL = ['./index.html', './app.js', './app.css', './kids.html', './learn.html', './learn-data.js', './ay-learn.js', './manifest.webmanifest', './refresh.css', './ay-plus.css', './ay-plus.js', './ay-more.js', './ay-more.css', './ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css', './learning-audio.js', './learning-clips.js'];
 
+/* کلیپ‌های واقعی حروف با صدای قاری برای پخش آفلاین */
+async function cacheClips() {
+  const cache = await caches.open(CLIP_CACHE);
+  try {
+    const listUrl = './letters/qari/index.json';
+    const res = await fetch(listUrl, { cache: 'no-cache' });
+    if (!res.ok) return;
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) return;
+    await Promise.all(list.map((u) => cache.add(u).catch(() => {})));
+    await cache.put(listUrl, res.clone()).catch(() => {});
+  } catch {}
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+      .then(cacheClips)
+      .then(() => self.skipWaiting())
+      .catch(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -28,6 +48,27 @@ self.addEventListener('fetch', (event) => {
     } catch {
       const fallback = shell || (url.href === self.registration.scope ? './index.html' : null);
       return (fallback && await cache.match(fallback)) || Response.error();
+    }
+  })());
+});
+
+/* پخش آفلاین کلیپ حروف: اول کش، بعد شبکه */
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (!/\/letters\/qari\/[0-9A-F]{4}_[0-9A-F]{4}\.mp3$/.test(url.pathname)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CLIP_CACHE);
+    const hit = await cache.match(request, { ignoreVary: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(request);
+      if (res && res.ok) await cache.put(request, res.clone()).catch(() => {});
+      return res;
+    } catch {
+      return hit || Response.error();
     }
   })());
 });
