@@ -1,5 +1,5 @@
 const CACHE_NAME = 'ayehyar-shell-v15';
-const APP_SHELL = ['./index.html', './app.js', './app.css', './kids.html', './learn.html', './ay-learn.js', './manifest.webmanifest', './refresh.css', './ay-plus.css', './ay-plus.js', './ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css', './learning-audio.js', './learning-clips.js'];
+const APP_SHELL = ['./index.html', './app.js', './app.css', './kids.html', './learn.html', './learn-data.js', './ay-learn.js', './manifest.webmanifest', './refresh.css', './ay-plus.css', './ay-plus.js', './ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css', './learning-audio.js', './learning-clips.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
