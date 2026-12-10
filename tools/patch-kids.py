@@ -1,4 +1,4 @@
-import io
+import io, re
 
 old_say = "const say=(t,rate=.8)=>new Promise(r=>{if(!S.snd)return r(0);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;const t0=Date.now();u.onend=()=>r(Date.now()-t0);u.onerror=()=>r(0);speechSynthesis.speak(u)});"
 new_say = "const say=(t,rate=.8)=>new Promise(r=>{if(!S.snd)return r(0);if(window.AySay&&window.AySay.say(t,rate)){setTimeout(()=>r(900),900);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;const t0=Date.now();u.onend=()=>r(Date.now()-t0);u.onerror=()=>r(0);speechSynthesis.speak(u)});"
@@ -38,8 +38,18 @@ if ".aysnd{" not in s and "</head>" in s:
 
 io.open(p, "w", encoding="utf-8").write(s)
 
+# always load the sound script with a version, so a phone never keeps an old copy
+for f in ["kids.html", "index.html"]:
+    t = io.open(f, encoding="utf-8").read()
+    t2 = re.sub(r"ay-say\.js\?v=\d+", "ay-say.js?v=4", t)
+    if t2 == t:
+        t2 = t.replace('ay-say.js"', 'ay-say.js?v=4"')
+    if t2 != t:
+        io.open(f, "w", encoding="utf-8").write(t2)
+        print("versioned script in", f)
+
 q = "sw.js"
 w = io.open(q, encoding="utf-8").read()
-w = w.replace("ayehyar-shell-v9", "ayehyar-shell-v10").replace("ayehyar-shell-v8", "ayehyar-shell-v10")
+w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v11", w)
 io.open(q, "w", encoding="utf-8").write(w)
 print("done")
