@@ -149,20 +149,32 @@ function renderTafsirTab(){
   document.getElementById('ssel').value=String(curS);
   loadSurah(curS);
 }
-function stripBism(t){
-  const bs=['الرَّحِيمِ','ٱلرَّحِيمِ','الرَّحِيم'];
-  for(let i=0;i<bs.length;i++){
-    const k=t.indexOf(bs[i]);
-    if(k>-1&&k<45)return t.slice(k+bs[i].length).trim();
+const DIAC=/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/;
+function cutUpTo(t,word,limit){
+  let clean='',idx=[];
+  for(let i=0;i<t.length;i++){ if(!DIAC.test(t[i])){ clean+=t[i]; idx.push(i); } }
+  const k=clean.indexOf(word);
+  if(k>-1&&k<(limit||99)){
+    let end=idx[k+word.length-1]+1;
+    while(end<t.length&&DIAC.test(t[end]))end++;
+    return t.slice(end).trim();
   }
-  return t;
+  return null;
+}
+function stripBism(t){
+  const r=cutUpTo(t,'\u0627\u0644\u0631\u062d\u064a\u0645',30);
+  return r===null?t:r;
+}
+function suraName(name){
+  const r=cutUpTo(name,'\u0633\u0648\u0631\u0629',4);
+  return (r&&r.trim())?r.trim():name;
 }
 async function loadSurah(n){
   curS=n;stopAudio();
   const box=document.getElementById('alist');
   if(!box)return;
   box.innerHTML='<div class="load">در حال آمدن…</div>';
-  const key='ayt-s'+n;
+  const key='ayt-s2'+n;
   let data=cacheGet(key);
   if(!data){
     try{
@@ -199,7 +211,7 @@ async function showTaf(s,a){
   el.classList.add('on');
   if(el.dataset.full)return;
   el.textContent='در حال آمدن…';
-  const key='ayt-t'+s+'_'+a;
+  const key='ayt-t2'+s+'_'+a;
   const c=cacheGet(key);
   if(c){el.textContent=c;el.dataset.full='1';return}
   try{
@@ -221,7 +233,7 @@ async function loadSurahs(){
   try{
     const r=await fetch('https://api.alquran.cloud/v1/surah');
     const j=await r.json();
-    if(j.code===200&&j.data&&j.data.length)SUR=j.data.map(function(s){return [s.number,s.name,s.numberOfAyahs]});
+    if(j.code===200&&j.data&&j.data.length)SUR=j.data.map(function(s){return [s.number,suraName(s.name),s.numberOfAyahs]});
   }catch(e){}
   if(!SUR.length)SUR=[[1,'فاتحه',7],[2,'بقره',286],[3,'آل عمران',200],[4,'نساء',176],[5,'مائده',120],[36,'یس',83],[55,'الرحمن',78],[67,'ملک',30],[108,'کوثر',3],[112,'توحید',4],[113,'فلق',5],[114,'ناس',6]];
   renderTafsirTab();
