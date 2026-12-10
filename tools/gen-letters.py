@@ -17,17 +17,13 @@ marks = ["", fatha, kasra, damma, sukun, t1, t2, t3,
 base = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&ttsspeed=0.85&q="
 os.makedirs("letters", exist_ok=True)
 bad = []
-done = 0
 for L in letters:
     for h in marks:
         s = L + h
         hexid = "-".join("%04X" % ord(c) for c in s)
         out = "letters/%s.mp3" % hexid
-        if os.path.exists(out) and os.path.getsize(out) > 1200:
-            done += 1
-            continue
         ok = False
-        for attempt in range(3):
+        for attempt in range(4):
             subprocess.run(["curl", "-s", "--max-time", "40", "-A", "Mozilla/5.0", "-o", out, base + urllib.parse.quote(s)], capture_output=True)
             if os.path.exists(out) and os.path.getsize(out) > 1200:
                 ok = True

@@ -36,20 +36,24 @@ if ".aysnd{" not in s and "</head>" in s:
     s = s.replace("</head>", css + "</head>", 1)
     print("css added")
 
+# praise words: آفرین و تبارک الله به جای «دمت گرم»
+if "دمت گرم" in s:
+    s = re.sub(r"const ENC=\[[^\]]*\];", "const ENC=['آفرین! 🎉','تبارک الله! 🌟','احسنت! ⭐','بارک الله! 👏'];", s, count=1)
+    print("praise words changed")
+
 io.open(p, "w", encoding="utf-8").write(s)
 
-# always load the sound script with a version, so a phone never keeps an old copy
 for f in ["kids.html", "index.html"]:
     t = io.open(f, encoding="utf-8").read()
-    t2 = re.sub(r"ay-say\.js\?v=\d+", "ay-say.js?v=4", t)
+    t2 = re.sub(r"ay-say\.js\?v=\d+", "ay-say.js?v=5", t)
     if t2 == t:
-        t2 = t.replace('ay-say.js"', 'ay-say.js?v=4"')
+        t2 = t.replace('ay-say.js"', 'ay-say.js?v=5"')
     if t2 != t:
         io.open(f, "w", encoding="utf-8").write(t2)
         print("versioned script in", f)
 
 q = "sw.js"
 w = io.open(q, encoding="utf-8").read()
-w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v11", w)
+w = re.sub(r"ayehyar-shell-v\d+", "ayehyar-shell-v12", w)
 io.open(q, "w", encoding="utf-8").write(w)
 print("done")

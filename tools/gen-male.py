@@ -7,15 +7,7 @@ except Exception:
     sys.exit(0)
 
 VOICE = "ar-SA-HamedNeural"
-RATE = "-15%"
-
-letters = "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي أ إ آ ة ى ؤ ئ".split()
-fatha, kasra, damma, sukun = "\u064E", "\u0650", "\u064F", "\u0652"
-shadda = "\u0651"
-t1, t2, t3 = "\u064B", "\u064C", "\u064D"
-marks = ["", fatha, kasra, damma, sukun, t1, t2, t3,
-         shadda, shadda + fatha, shadda + kasra, shadda + damma,
-         shadda + t1, shadda + t2, shadda + t3]
+RATE = "+0%"
 
 
 def hid(s):
@@ -24,9 +16,6 @@ def hid(s):
 
 def targets():
     out = []
-    for L in letters:
-        for h in marks:
-            out.append(("letters/%s.mp3" % hid(L + h), L + h))
     p = "kids.html"
     if os.path.exists(p):
         s = io.open(p, encoding="utf-8").read()
@@ -51,7 +40,7 @@ def targets():
 
 async def probe():
     try:
-        c = edge_tts.Communicate("بَ", VOICE, rate=RATE)
+        c = edge_tts.Communicate("قُلْ هُوَ اللَّهُ أَحَدٌ", VOICE, rate=RATE)
         data = b""
         async for chunk in c.stream():
             if chunk["type"] == "audio":
@@ -76,10 +65,9 @@ async def main():
         print("male voice not reachable, keeping the current voices")
         return
     items = targets()
-    os.makedirs("letters", exist_ok=True)
     os.makedirs("words", exist_ok=True)
     bad = 0
-    sem = asyncio.Semaphore(6)
+    sem = asyncio.Semaphore(5)
 
     async def job(path, text):
         nonlocal bad
@@ -89,7 +77,7 @@ async def main():
                 bad += 1
 
     await asyncio.gather(*[job(p, t) for p, t in items])
-    print("done:", len(items), "files, failed:", bad)
+    print("done:", len(items), "word files, failed:", bad)
 
 
 asyncio.run(main())
