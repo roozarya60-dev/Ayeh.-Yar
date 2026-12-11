@@ -1,0 +1,30 @@
+name: letter-names
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/name-letter-clips.py'
+      - 'tools/local-fonts.py'
+      - '.github/workflows/letter-names.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make readable letter clips
+        run: python3 tools/name-letter-clips.py
+      - name: save fonts locally
+        run: python3 tools/local-fonts.py
+      - name: commit
+        run: |
+          git config user.name "ayehyar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add audio/letters fonts
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Add readable letter audio files and local fonts"; fi
+          git pull --rebase origin main || true
+          git push origin HEAD:main
