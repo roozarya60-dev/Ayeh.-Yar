@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>بخش کودکان آیه‌یار</title><link rel="icon" href="data:,">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="./fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#fff6dc;--ink:#18322b;--g:#0f8a6b;--y:#ffc933;--c:#ff6b5b;--s:#3db8f5;--p:#9b6bff;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10281f;--ink:#fff3cf;--card:#1b4034}}
@@ -56,26 +56,38 @@ const ENC=['آفرین! 🎉','تبارک الله! 🌟','احسنت! ⭐','ب�
 // ===== وضعیت (localStorage) =====
 let S=JSON.parse(localStorage.getItem('kids_v1')||'null')||{coins:0,streak:0,last:'',stars:{},garden:{},hard:[],cards:1,snd:1,m:{}};
 const save=()=>{try{localStorage.setItem('kids_v1',JSON.stringify(S))}catch(e){}};
-const today=()=>new Date().toISOString().slice(0,10);
+const dstr=d=>d.toLocaleDateString('sv-SE');
+const today=()=>dstr(new Date());
 const $=s=>document.querySelector(s);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const words=t=>t.split(' ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clus=w=>{const r=[];for(const c of w){if(/[\u064B-\u0655\u0670]/.test(c)&&r.length)r[r.length-1]+=c;else if(c!=='\u0640')r.push(c)}return r};
 // ===== صدا =====
 // برای فایل صوتی واقعی: AUDIO['متن عربی']='url.mp3'
-const AUDIO={};let ac;
-function speak(t,rate=.8){if(!S.snd)return;speechSynthesis.cancel();if(AUDIO[t]){new Audio(AUDIO[t]).play();return}
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;speechSynthesis.speak(u)}
+const AUDIO={};let ac,cur_a=null;
+// حرف + حرکت با فایل واقعی: audio/letters/ba_fatha.mp3 | هجا، کلمه و آیه: کلیپ قاری از ay-say.js | آخرین راه: صدای سیستم
+const BASE={'ا':'alif','أ':'alif','إ':'alif','آ':'alif','ٱ':'alif','ء':'hamza','ب':'ba','ت':'ta','ث':'tha','ج':'jim','ح':'ha','خ':'kha','د':'dal','ذ':'dhal','ر':'ra','ز':'zay','س':'sin','ش':'shin','ص':'sad','ض':'dad','ط':'ta2','ظ':'za','ع':'ayn','غ':'ghayn','ف':'fa','ق':'qaf','ك':'kaf','ل':'lam','م':'mim','ن':'nun','ه':'ha2','و':'waw','ي':'ya','ى':'ya','ة':'ta_marbuta'};
+const HAR={'\u064E':'fatha','\u0650':'kasra','\u064F':'damma','\u0652':'sukun','\u0651':'shadda','\u064B':'fathatan','\u064C':'dammatan','\u064D':'kasratan'};
+function letterUrl(t){const c=clus(t);if(c.length!==1)return null;const b=BASE[c[0][0]];if(!b)return null;
+const h=[...c[0].slice(1)].map(x=>HAR[x]).filter(Boolean).join('_');return './audio/letters/'+b+(h?'_'+h:'')+'.mp3'}
+function stopAll(){try{speechSynthesis.cancel()}catch(e){}if(cur_a){try{cur_a.pause()}catch(e){}cur_a=null}}
+function tts(t,rate){return new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;const t0=Date.now();u.onend=()=>r(Date.now()-t0);u.onerror=()=>r(0);speechSynthesis.speak(u)})}
+function playUrl(u,rate){return new Promise(r=>{const a=new Audio(u);cur_a=a;a.preservesPitch=true;a.playbackRate=Math.min(1,Math.max(.7,rate+.15));
+a.onended=()=>r((a.duration||1)*1000);a.onerror=()=>r(0);a.play().catch(()=>r(0))})}
+async function speak(t,rate=.8){if(!S.snd)return 0;stopAll();const u=letterUrl(t)||AUDIO[t];
+if(u){const d=await playUrl(u,rate);if(d)return d}
+if(window.AySay&&window.AySay.say(t,rate)){await new Promise(r=>setTimeout(r,900));return 900}return tts(t,rate)}
 function cheer(){if(!S.snd)return;try{ac=ac||new AudioContext();[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.15)})}catch(e){}}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 // ===== پاداش و ماموریت =====
 function mis(k){if(S.m.d!==today())S.m={d:today()};S.m[k]=1;
-if(S.m.listen&&S.m.cont&&S.m.teach&&!S.m.done){S.m.done=1;S.coins+=5;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=today();toast('ماموریت امروز تمام شد! +۵ سکه 🏅')}save()}
+if(S.m.listen&&S.m.cont&&S.m.teach&&!S.m.done){S.m.done=1;S.coins+=5;const y=dstr(new Date(Date.now()-864e5));S.streak=S.last===y?S.streak+1:1;S.last=today();toast('ماموریت امروز تمام شد! +۵ سکه 🏅')}save()}
 function good(){S.days=[...new Set([...(S.days||[]),today()])];S.coins++;S.cards=Math.min(GOLD.length,S.cards+1);cheer();toast(rnd(ENC));save()}
 function bad(w){toast('یک کلمه‌ی جدید برای تمرین پیدا کردیم! 🌱');if(w&&!S.hard.includes(w)){S.hard.push(w);save()}}
 // ===== چارچوب =====
-const head=()=>`<div class="top"><span class="chip">🪙 ${S.coins}</span><span class="chip">🔥 ${S.streak} روز</span><button class="chip" style="border:0;cursor:pointer" onclick="S.snd=!S.snd;save();speechSynthesis.cancel();go(cur)">${S.snd?'🔊':'🔇'}</button></div>`;
+const head=()=>`<div class="top"><span class="chip">🪙 ${S.coins}</span><span class="chip">🔥 ${S.streak} روز</span><button class="chip" style="border:0;cursor:pointer" onclick="S.snd=!S.snd;save();stopAll();go(cur)">${S.snd?'🔊':'🔇'}</button></div>`;
 let cur='home';
 function go(v,a,b){cur=v;const x=S.a||{};document.body.className=(x.big?'big ':'')+(x.lh?'lh ':'')+(x.cb?'cb':'');if(x.tm&&!window.tt)window.tt=setTimeout(()=>{toast('۳ دقیقه شد؛ کمی استراحت کن 🌙');window.tt=0},18e4);V[v](a,b);scrollTo(0,0)}
 const set=h=>$('#app').innerHTML=head()+h;
@@ -137,15 +149,15 @@ const dbp=async(k,v)=>{const d=await idb();return new Promise(r=>{const s=d.tran
 let mr,ch=[];
 async function rec(k,btn){if(mr&&mr.state=='recording'){mr.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st);ch=[];mr.ondataavailable=e=>ch.push(e.data);mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());await dbp(k,new Blob(ch,{type:mr.mimeType}));toast('ضبط شد 🎙️');btn.textContent='🎙️ ضبط دوباره'};mr.start();btn.textContent='⏹️ توقف'}catch(e){toast('اجازه‌ی میکروفن لازم است')}}
 async function play(k){const b=await dbp(k);if(!b)return toast('هنوز ضبطی نیست');return new Promise(r=>{const a=new Audio(URL.createObjectURL(b));a.onended=r;a.play()})}
-const say=(t,rate=.8)=>new Promise(r=>{if(!S.snd)return r(0);if(window.AySay&&window.AySay.say(t,rate)){setTimeout(()=>r(900),900);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;const t0=Date.now();u.onend=()=>r(Date.now()-t0);u.onerror=()=>r(0);speechSynthesis.speak(u)});
+const say=(t,rate=.8)=>speak(t,rate);
 async function refp(i){if(S.ref&&S.ref!='m')await play('el:'+S.ref+':'+i);else await say(VS[i].t)}
 async function cmp(i){await play('kid:'+i);await refp(i)}
 async function rep(i){const d=(await say(VS[i].t))||words(VS[i].t).length*900,b=$('#bar');b.style.transition='none';b.style.transform='scaleX(1)';b.offsetWidth;b.style.transition='transform '+d+'ms linear';b.style.transform='scaleX(0)';$('#bt').textContent='حالا تو بگو 🗣️';setTimeout(()=>{$('#bt').textContent='';mis('teach')},d)}
 function addEl(){const n=$('#en').value.trim();if(!n)return toast('اسم را بنویس');const f=$('#ef').files[0],fin=p=>{(S.elders=S.elders||[]).push({k:Date.now().toString(36),n,p});save();go('rec',window.ri||0)};if(!f)return fin('');const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=80;c.getContext('2d').drawImage(im,0,0,80,80);fin(c.toDataURL('image/jpeg',.7))};im.src=URL.createObjectURL(f)}
 Object.assign(V,{
-rec(i=0){window.ri=i;const el=S.elders||[];set(`${back}<h2>ضبط و تمرین 🎙️</h2>${tabs('rec',i)}<div class="card ar" style="text-align:center;font-size:2rem">${VS[i].t}</div>${pron(VS[i].t)}<div class="card">قاری: <select onchange="S.ref=this.value;save()"><option value="m">صدای سیستم</option>${el.map(e=>`<option value="${e.k}" ${S.ref==e.k?'selected':''}>${e.n}</option>`).join('')}</select></div>
+rec(i=0){window.ri=i;const el=S.elders||[];set(`${back}<h2>ضبط و تمرین 🎙️</h2>${tabs('rec',i)}<div class="card ar" style="text-align:center;font-size:2rem">${VS[i].t}</div>${pron(VS[i].t)}<div class="card">قاری: <select onchange="S.ref=this.value;save()"><option value="m">صدای سیستم</option>${el.map(e=>`<option value="${e.k}" ${S.ref==e.k?'selected':''}>${esc(e.n)}</option>`).join('')}</select></div>
 <div class="grid"><button class="btn g" onclick="refp(${i})">🔊 قاری</button><button class="btn y" onclick="rep(${i})">🔁 تکرار با مکث</button><button class="btn c" onclick="rec('kid:${i}',this)">🎙️ ضبط من</button><button class="btn s" onclick="cmp(${i})">▶️ من و بعد قاری</button></div><div class="card" style="margin-top:10px"><div class="bar" id="bar"></div><div id="bt" style="text-align:center;font-weight:800"></div></div><p>مقایسه را خودتان یا مربی انجام دهید؛ تشخیص خودکار خطا وجود ندارد.</p>
-<h2>صدای بزرگ‌ترها 👵</h2>${el.map(e=>`<div class="card top">${e.p?`<img src="${e.p}" width="56" height="56" style="border-radius:50%" alt="">`:'👤'}<b>${e.n}</b><button class="btn c" onclick="rec('el:${e.k}:${i}',this)">🎙️ ضبط آیه</button></div>`).join('')}<div class="card"><input type="text" id="en" placeholder="اسم (مثلاً مادربزرگ)"><input type="file" id="ef" accept="image/*" style="margin:8px 0"><button class="btn y" onclick="addEl()">➕ افزودن</button></div>`)},
+<h2>صدای بزرگ‌ترها 👵</h2>${el.map(e=>`<div class="card top">${e.p?`<img src="${esc(e.p)}" width="56" height="56" style="border-radius:50%" alt="">`:'👤'}<b>${esc(e.n)}</b><button class="btn c" onclick="rec('el:${e.k}:${i}',this)">🎙️ ضبط آیه</button></div>`).join('')}<div class="card"><input type="text" id="en" placeholder="اسم (مثلاً مادربزرگ)"><input type="file" id="ef" accept="image/*" style="margin:8px 0"><button class="btn y" onclick="addEl()">➕ افزودن</button></div>`)},
 sim(){const P=[['ع','ء'],['ح','ه'],['ص','س'],['ض','ظ'],['ض','ز'],['ظ','ز'],['ق','غ'],['ث','س']],p=rnd(P),t=rnd(p);set(`${back}<h2>حروف مشابه 👂</h2><div class="card">گوش بده؛ کدام حرف را شنیدی؟</div><button class="btn g" style="width:100%" onclick="speak('${t}َ',.5)">🔊 بشنو</button><div class="opts" style="grid-template-columns:1fr 1fr">${shuf(p).map(x=>`<button class="opt ar" onclick="if(${x==t}){good();mis('listen');go('sim')}else bad('${t}')">${x}</button>`).join('')}</div><p>صدای سیستم ممکن است دقیق نباشد؛ با صدای مربی هم تمرین کنید.</p>`);setTimeout(()=>speak(t+'َ',.5),300)},
 breath(){set(`${back}<h2>نفس‌شمار 🫁</h2><p>🫁 یعنی کمی نفس بگیر. 🛑 یعنی پایان آیه و وقف.</p>${VS.map(v=>{const w=words(v.t),h=Math.ceil(w.length/2);return `<div class="card ar" style="text-align:center">${w.map((x,k)=>x+(w.length>=4&&k==h-1?' 🫁':'')).join(' ')} 🛑</div>`}).join('')}<p>جای نفس را برای کودک ساده کرده‌ایم؛ با مربی تطبیق دهید.</p>`)},
 tad(i=0){const Q=['تو کجا این رفتار را دیده‌ای؟','اگر این آیه را به دوستت بگویی، چه می‌گویی؟','این آیه چه حس خوبی به تو می‌دهد؟'],A=['امروز به یک نفر لبخند بزن 😊','امروز به خانواده کمک کوچکی بکن 🤝','امروز یک بار «ممنون» بگو 💛'],k=today()+i,n=((S.notes||{})[i]||'').replace(/</g,'&lt;');set(`${back}<h2>کارت تدبر 💭</h2>${tabs('tad',i)}<div class="card ar" style="text-align:center">${VS[i].t}<div style="font-family:Vazirmatn;font-size:1rem">${VS[i].f}</div></div><div class="card">❓ ${Q[i%3]}<br>🎁 عمل امروز: ${A[i%3]}<br><label><input type="checkbox" ${(S.tick||{})[k]?'checked':''} onchange="(S.tick=S.tick||{})['${k}']=this.checked;if(this.checked)good();save()"> انجام دادم ✅</label></div><div class="card"><b>دفتر تحقیق</b><textarea rows="3" onchange="(S.notes=S.notes||{})[${i}]=this.value;save()">${n}</textarea><button class="btn g" style="margin-top:8px" onclick="rec('note:${i}',this)">🎙️ یادداشت صوتی</button> <button class="btn s" onclick="play('note:${i}')">▶️</button></div>`)},
