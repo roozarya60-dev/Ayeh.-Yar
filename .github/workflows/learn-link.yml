@@ -17,5 +17,20 @@ jobs:
           if 'href="learn.html"' in s:
               print('already patched')
               raise SystemExit(0)
-          a = "${S.snd?'\u200e'}"
+          a = '<div class="top"><span class="chip">'
+          b = '<div class="top"><a class="chip" href="learn.html" style="text-decoration:none">\U0001F4D6 \u062a\u062c\u0648\u06cc\u062f \u0648 \u062a\u0641\u0633\u06cc\u0631</a><span class="chip">'
+          s = s.replace(a, b, 1)
+          c = "<button class=\"tile s wide\" onclick=\"go('acc')\">"
+          d = "<a class=\"tile p wide\" href=\"learn.html\" style=\"text-decoration:none;display:block\"><b>\U0001F4D6</b>\u062a\u062c\u0648\u06cc\u062f \u0648 \u062a\u0641\u0633\u06cc\u0631</a>\n<button class=\"tile s wide\" onclick=\"go('acc')\">"
+          s = s.replace(c, d, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched')
           PY
+      - name: Commit
+        run: |
+          git config user.name "ayehyar-bot"
+          git config user.email "ayehyar-bot@users.noreply.github.com"
+          git add kids.html
+          git diff --cached --quiet && exit 0
+          git commit -m "kids: add link to tajweed and tafsir page"
+          git push
