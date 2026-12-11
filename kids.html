@@ -87,7 +87,7 @@ if(S.m.listen&&S.m.cont&&S.m.teach&&!S.m.done){S.m.done=1;S.coins+=5;const y=dst
 function good(){S.days=[...new Set([...(S.days||[]),today()])];S.coins++;S.cards=Math.min(GOLD.length,S.cards+1);cheer();toast(rnd(ENC));save()}
 function bad(w){toast('یک کلمه‌ی جدید برای تمرین پیدا کردیم! 🌱');if(w&&!S.hard.includes(w)){S.hard.push(w);save()}}
 // ===== چارچوب =====
-const head=()=>`<div class="top"><span class="chip">🪙 ${S.coins}</span><span class="chip">🔥 ${S.streak} روز</span><button class="chip" style="border:0;cursor:pointer" onclick="S.snd=!S.snd;save();stopAll();go(cur)">${S.snd?'🔊':'🔇'}</button></div>`;
+const head=()=>`<div class="top"><a class="chip" href="learn.html" style="text-decoration:none">📖 تجوید و تفسیر</a><span class="chip">🪙 ${S.coins}</span><span class="chip">🔥 ${S.streak} روز</span><button class="chip" style="border:0;cursor:pointer" onclick="S.snd=!S.snd;save();stopAll();go(cur)">${S.snd?'🔊':'🔇'}</button></div>`;
 let cur='home';
 function go(v,a,b){cur=v;const x=S.a||{};document.body.className=(x.big?'big ':'')+(x.lh?'lh ':'')+(x.cb?'cb':'');if(x.tm&&!window.tt)window.tt=setTimeout(()=>{toast('۳ دقیقه شد؛ کمی استراحت کن 🌙');window.tt=0},18e4);V[v](a,b);scrollTo(0,0)}
 const set=h=>$('#app').innerHTML=head()+h;
@@ -112,6 +112,7 @@ set(`<h1>🌙 بخش کودکان</h1>
 <button class="tile p" onclick="go('tad')"><b>💭</b>کارت تدبر</button>
 <button class="tile y" onclick="go('find')"><b>🔎</b>کلمه‌یاب</button>
 <button class="tile g" onclick="go('parent')"><b>👪</b>گزارش والدین</button>
+<a class="tile p wide" href="learn.html" style="text-decoration:none;display:block"><b>📖</b>تجوید و تفسیر</a>
 <button class="tile s wide" onclick="go('acc')"><b>♿</b>دسترسی و تنظیمات</button></div>`)},
 // حالت کودک + خواندن با نشانگر
 read(i=0){const v=VS[i];window.sel=null;
