@@ -1,0 +1,32 @@
+name: apply-patch
+
+on:
+  push:
+    paths:
+      - '.github/patches/*.b64'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch
+        run: |
+          F=$(ls .github/patches/*.b64 2>/dev/null | head -n1 || true)
+          if [ -z "$F" ]; then echo "no patch waiting"; exit 0; fi
+          base64 -d "$F" | gunzip > /tmp/fix.patch
+          if ! git apply --check /tmp/fix.patch; then echo "patch does not apply"; exit 0; fi
+          git apply /tmp/fix.patch
+      - name: commit
+        run: |
+          git config user.name "ayehyar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git rm -q .github/patches/*.b64 || true
+          git add -A
+          git commit -m "Apply kids fixes, letter audio script, local fonts and SW cache"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
