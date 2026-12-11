@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ayehyar-shell-v20';
+const CACHE_NAME = 'ayehyar-shell-v21';
 const CLIP_CACHE = 'ayehyar-clips-v1';
 const APP_SHELL = ['./index.html', './app.js', './app.css', './kids.html', './learn.html', './learn-data.js', './ay-learn.js', './manifest.webmanifest', './refresh.css', './ay-plus.css', './ay-plus.js', './ay-more.js', './ay-more.css', './ay-say.js', './ay-kids-sound.js', './ay-entry.js', './ay-colors.css', './learning-audio.js', './learning-clips.js', './fonts/fonts.css', './fonts/amiri-400-arabic.woff2', './fonts/amiri-700-arabic.woff2', './fonts/vazirmatn-arabic.woff2', './fonts/vazirmatn-latin.woff2', './fonts/amiri-400-latin.woff2', './fonts/amiri-700-latin.woff2'];
 

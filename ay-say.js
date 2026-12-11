@@ -263,6 +263,36 @@
     });
   }
 
+  /* sentence playback: each word from the real reciter clip */
+  function phrase(text, rate, my) {
+    var ws = String(text || '').normalize('NFC').replace(/\u200C/g, '').trim().split(/\s+/).filter(Boolean);
+    var i = 0;
+    function step() {
+      if (i >= ws.length) return Promise.resolve(my === token);
+      if (my !== token) return Promise.resolve(false);
+      var w = ws[i++];
+      var key = norm(w);
+      var have = key ? (WORDS[key] || known(key)) : null;
+      var p = have ? Promise.resolve(have) : resolveWord(key, w, my);
+      return p.then(function (url) {
+        if (my !== token) return false;
+        if (url) return playFile(url, my).then(step);
+        return speakText(w, my, rate).then(step);
+      });
+    }
+    return ws.length ? step() : Promise.resolve(false);
+  }
+
+  function phraseStart(text, rate) {
+    var t = String(text || '').normalize('NFC').replace(/\u200C/g, '').trim();
+    if (!t) return Promise.resolve(false);
+    token++;
+    var my = token;
+    stopAll();
+    loadWords();
+    return phrase(t, rate, my);
+  }
+
   function say(text, rate) {
     var t = String(text || '').normalize('NFC').replace(/\u200C/g, '').trim();
     if (!t) return false;
@@ -288,6 +318,7 @@
         return true;
       }
     }
+    if (allAr && /\s/.test(t)) { phrase(t, rate, my); return true; }
     speakText(t, my, rate);
     return true;
   }
@@ -318,7 +349,7 @@
 
   function stop() { token++; stopAll(); }
 
-  window.AySay = { say: say, spell: spell, stop: stop, norm: norm, clusters: clusters, clipKeys: clipKeys, letterUrl: function (s) { var k = clipKeys(s); return k.length ? k[0] : ''; } };
+  window.AySay = { say: say, spell: spell, phrase: phraseStart, stop: stop, norm: norm, clusters: clusters, clipKeys: clipKeys, letterUrl: function (s) { var k = clipKeys(s); return k.length ? k[0] : ''; } };
 
   function hookAudio() {
     var LA = window.LearningAudio;
@@ -346,6 +377,7 @@
           try { if (window.toast) window.toast('\u0635\u062F\u0627 \u062E\u0627\u0645\u0648\u0634 \u0627\u0633\u062A\u061B \u062F\u06A9\u0645\u0647\u0654 \u0635\u062F\u0627 \u0631\u0627 \u0628\u0632\u0646'); } catch (e) {}
           return;
         }
+        if (/\s/.test(String(t || '').trim()) && window.AySay.phrase) return window.AySay.phrase(t, rate);
         if (window.AySay.say(t, rate)) return;
         return origSpeak.apply(window, arguments);
       };

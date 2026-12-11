@@ -36,7 +36,7 @@ button:focus-visible{outline:4px solid var(--p);outline-offset:2px}
 .syl{display:inline-block;margin:2px;padding:0 10px;border-radius:12px;background:var(--p);color:#fff;cursor:pointer;font-size:1.6rem}.pw{display:inline-block;margin:4px 8px}body.big{font-size:1.45rem}body.lh{line-height:2.7}body.cb{--bg:#000;--ink:#fff;--card:#111;--g:#00a86b;--y:#ffe000;--c:#ff5a4d;--s:#4fc3ff;--p:#a47bff}textarea,select,input[type=text]{width:100%;font:inherit;border-radius:14px;border:3px solid var(--s);padding:8px;background:var(--card);color:var(--ink)}.bar{height:16px;border-radius:9px;background:var(--y);transform-origin:right}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><style>.aypair{display:inline-flex;align-items:center;gap:3px;margin:4px}.aysnd{border:0;background:#ffe9b8;border-radius:10px;padding:4px 6px;font-size:.95rem;cursor:pointer}</style><style id="ay-spell-css">#let .btn{display:block;width:100%;margin-inline-start:0!important;margin-top:8px}#let{scroll-margin-top:16px}</style></head><body><main id="app"></main>
-<script src="./ay-say.js?v=8"></script>
+<script src="./ay-say.js?v=9"></script>
 <script>
 // ===== داده‌ها =====
 const VS=[
@@ -67,18 +67,19 @@ const clus=w=>{const r=[];for(const c of w){if(/[\u064B-\u0655\u0670]/.test(c)&&
 // ===== صدا =====
 // برای فایل صوتی واقعی: AUDIO['متن عربی']='url.mp3'
 const AUDIO={};let ac,cur_a=null;
-// حرف + حرکت با فایل واقعی: audio/letters/ba_fatha.mp3 | هجا، کلمه و آیه: کلیپ قاری از ay-say.js | آخرین راه: صدای سیستم
+// حرف + حرکت با فایل واقعی: audio/letters/ba_fatha.mp3 | هجا، کلمه و آیه: کلیپ قاری از ay-say.js | بدون هیچ صدای ماشینی
 const BASE={'ا':'alif','أ':'alif','إ':'alif','آ':'alif','ٱ':'alif','ء':'hamza','ب':'ba','ت':'ta','ث':'tha','ج':'jim','ح':'ha','خ':'kha','د':'dal','ذ':'dhal','ر':'ra','ز':'zay','س':'sin','ش':'shin','ص':'sad','ض':'dad','ط':'ta2','ظ':'za','ع':'ayn','غ':'ghayn','ف':'fa','ق':'qaf','ك':'kaf','ل':'lam','م':'mim','ن':'nun','ه':'ha2','و':'waw','ي':'ya','ى':'ya','ة':'ta_marbuta'};
 const HAR={'\u064E':'fatha','\u0650':'kasra','\u064F':'damma','\u0652':'sukun','\u0651':'shadda','\u064B':'fathatan','\u064C':'dammatan','\u064D':'kasratan'};
 function letterUrl(t){const c=clus(t);if(c.length!==1)return null;const b=BASE[c[0][0]];if(!b)return null;
 const h=[...c[0].slice(1)].map(x=>HAR[x]).filter(Boolean).join('_');return './audio/letters/'+b+(h?'_'+h:'')+'.mp3'}
 function stopAll(){try{speechSynthesis.cancel()}catch(e){}if(cur_a){try{cur_a.pause()}catch(e){}cur_a=null}}
-function tts(t,rate){return new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=rate;const t0=Date.now();u.onend=()=>r(Date.now()-t0);u.onerror=()=>r(0);speechSynthesis.speak(u)})}
 function playUrl(u,rate){return new Promise(r=>{const a=new Audio(u);cur_a=a;a.preservesPitch=true;a.playbackRate=Math.min(1,Math.max(.7,rate+.15));
 a.onended=()=>r((a.duration||1)*1000);a.onerror=()=>r(0);a.play().catch(()=>r(0))})}
-async function speak(t,rate=.8){if(!S.snd)return 0;stopAll();const u=letterUrl(t)||AUDIO[t];
+async function speak(t,rate=.8){if(!S.snd)return 0;const txt=String(t==null?'':t).trim();if(!txt)return 0;stopAll();
+if(words(txt).length>1&&window.AySay&&window.AySay.phrase){await window.AySay.phrase(txt,rate);return 1200}
+const u=letterUrl(txt)||AUDIO[txt];
 if(u){const d=await playUrl(u,rate);if(d)return d}
-if(window.AySay&&window.AySay.say(t,rate)){await new Promise(r=>setTimeout(r,900));return 900}return tts(t,rate)}
+if(window.AySay&&window.AySay.say(txt,rate)){await new Promise(r=>setTimeout(r,900));return 900}return 0}
 function cheer(){if(!S.snd)return;try{ac=ac||new AudioContext();[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.15)})}catch(e){}}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)}
 // ===== پاداش و ماموریت =====
@@ -118,7 +119,7 @@ set(`<h1>🌙 بخش کودکان</h1>
 read(i=0){const v=VS[i];window.sel=null;
 set(`${back}<h2>حالت کودک</h2><div class="tabs">${VS.map((x,k)=>`<button class="chip" style="border:0;cursor:pointer;${k==i?'background:var(--y);color:#3a2b00':''}" onclick="go('read',${k})">${k+1}</button>`).join('')}</div>
 <div class="card ar" id="vs" style="font-size:2rem;text-align:center">${words(v.t).map((w,k)=>`<span class="word" id="w${k}" onclick="pickW(${i},${k})">${w}</span>`).join('')}</div>
-${pron(v.t)}<div class="card" id="let" style="text-align:center">یک کلمه را لمس کن 👆</div>
+<div class="card" id="let" style="text-align:center">یک کلمه را لمس کن 👆</div>
 <div class="card">سرعت خواندن: <input type="range" id="sp" min="1" max="3" value="2" aria-label="سرعت"><div class="top"><span>آهسته</span><span>متوسط</span><span>روان</span></div>
 <button class="btn g" style="width:100%;margin-top:8px" onclick="marker(${i})">▶️ بخوان و نشان بده</button></div><p>${v.f}</p>`)},
 steps(){const L=['حرف','هجا','کلمه','آیه کوتاه','آیه بلند'],C=['g','s','y','c','p'];
@@ -140,9 +141,7 @@ set(`${back}<h2>حفظ تکه‌ای 🧩</h2><div class="tabs">${VS.map((x,k)=>
 <button class="btn g" onclick="speak('${v.t}')">🔊 بشنو</button> ${st<3?`<button class="btn c" onclick="mis('teach');go('mem',${i},${st+1})">مرحله بعد ➡️</button>`:`<button class="btn y" onclick="good();plant(${i},1)">تمام شد ✅</button>`}`)},
 hard(){const h=S.hard;set(`${back}<h2>دفتر سخت‌واژه‌ها 📒</h2>${h.length?`<div class="card ar" style="text-align:center">${h.map(x=>`<span class="word" onclick="speak('${x}')">${x}</span>`).join('')}</div><button class="btn c" onclick="hardGame()">🎮 بازی کوتاه با این کلمه‌ها</button>`:'<div class="card">هنوز چیزی اینجا نیست. هر کلمه‌ی تازه که پیدا کنیم می‌آید اینجا تا تمرینش کنیم 🌱</div>'}`)}
 };
-// ===== تلفظ زیر آیه: هجا به هجا با حرکات =====
-const syl=w=>{const r=[];clus(w).forEach(c=>{if(r.length&&(/\u0652/.test(c)||!/[\u064B-\u0651\u0670]/.test(c)))r[r.length-1]+=c;else r.push(c)});return r};
-const pron=t=>`<div class="card ar" style="text-align:center"><div style="font-family:Vazirmatn;font-size:1rem;font-weight:800">تلفظ صحیح (هجا به هجا، با حرکات)</div>${words(t).map(w=>`<span class="pw">${syl(w).map(s=>`<span class="syl" onclick="speak('${s}',.6)">${s}</span>`).join('')}</span>`).join('')}</div>`;
+// ===== tabs =====
 const tabs=(v,i)=>`<div class="tabs">${VS.map((x,k)=>`<button class="chip" style="border:0;cursor:pointer;${k==i?'background:var(--y);color:#3a2b00':''}" onclick="go('${v}',${k})">${k+1}</button>`).join('')}</div>`;
 // ===== ضبط (IndexedDB) =====
 const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('kids',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>r(q.result);q.onerror=j});
@@ -156,10 +155,10 @@ async function cmp(i){await play('kid:'+i);await refp(i)}
 async function rep(i){const d=(await say(VS[i].t))||words(VS[i].t).length*900,b=$('#bar');b.style.transition='none';b.style.transform='scaleX(1)';b.offsetWidth;b.style.transition='transform '+d+'ms linear';b.style.transform='scaleX(0)';$('#bt').textContent='حالا تو بگو 🗣️';setTimeout(()=>{$('#bt').textContent='';mis('teach')},d)}
 function addEl(){const n=$('#en').value.trim();if(!n)return toast('اسم را بنویس');const f=$('#ef').files[0],fin=p=>{(S.elders=S.elders||[]).push({k:Date.now().toString(36),n,p});save();go('rec',window.ri||0)};if(!f)return fin('');const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=80;c.getContext('2d').drawImage(im,0,0,80,80);fin(c.toDataURL('image/jpeg',.7))};im.src=URL.createObjectURL(f)}
 Object.assign(V,{
-rec(i=0){window.ri=i;const el=S.elders||[];set(`${back}<h2>ضبط و تمرین 🎙️</h2>${tabs('rec',i)}<div class="card ar" style="text-align:center;font-size:2rem">${VS[i].t}</div>${pron(VS[i].t)}<div class="card">قاری: <select onchange="S.ref=this.value;save()"><option value="m">صدای سیستم</option>${el.map(e=>`<option value="${e.k}" ${S.ref==e.k?'selected':''}>${esc(e.n)}</option>`).join('')}</select></div>
+rec(i=0){window.ri=i;const el=S.elders||[];set(`${back}<h2>ضبط و تمرین 🎙️</h2>${tabs('rec',i)}<div class="card ar" style="text-align:center;font-size:2rem">${VS[i].t}</div><div class="card">قاری: <select onchange="S.ref=this.value;save()"><option value="m">قاری (تلاوت)</option>${el.map(e=>`<option value="${e.k}" ${S.ref==e.k?'selected':''}>${esc(e.n)}</option>`).join('')}</select></div>
 <div class="grid"><button class="btn g" onclick="refp(${i})">🔊 قاری</button><button class="btn y" onclick="rep(${i})">🔁 تکرار با مکث</button><button class="btn c" onclick="rec('kid:${i}',this)">🎙️ ضبط من</button><button class="btn s" onclick="cmp(${i})">▶️ من و بعد قاری</button></div><div class="card" style="margin-top:10px"><div class="bar" id="bar"></div><div id="bt" style="text-align:center;font-weight:800"></div></div><p>مقایسه را خودتان یا مربی انجام دهید؛ تشخیص خودکار خطا وجود ندارد.</p>
 <h2>صدای بزرگ‌ترها 👵</h2>${el.map(e=>`<div class="card top">${e.p?`<img src="${esc(e.p)}" width="56" height="56" style="border-radius:50%" alt="">`:'👤'}<b>${esc(e.n)}</b><button class="btn c" onclick="rec('el:${e.k}:${i}',this)">🎙️ ضبط آیه</button></div>`).join('')}<div class="card"><input type="text" id="en" placeholder="اسم (مثلاً مادربزرگ)"><input type="file" id="ef" accept="image/*" style="margin:8px 0"><button class="btn y" onclick="addEl()">➕ افزودن</button></div>`)},
-sim(){const P=[['ع','ء'],['ح','ه'],['ص','س'],['ض','ظ'],['ض','ز'],['ظ','ز'],['ق','غ'],['ث','س']],p=rnd(P),t=rnd(p);set(`${back}<h2>حروف مشابه 👂</h2><div class="card">گوش بده؛ کدام حرف را شنیدی؟</div><button class="btn g" style="width:100%" onclick="speak('${t}َ',.5)">🔊 بشنو</button><div class="opts" style="grid-template-columns:1fr 1fr">${shuf(p).map(x=>`<button class="opt ar" onclick="if(${x==t}){good();mis('listen');go('sim')}else bad('${t}')">${x}</button>`).join('')}</div><p>صدای سیستم ممکن است دقیق نباشد؛ با صدای مربی هم تمرین کنید.</p>`);setTimeout(()=>speak(t+'َ',.5),300)},
+sim(){const P=[['ع','ء'],['ح','ه'],['ص','س'],['ض','ظ'],['ض','ز'],['ظ','ز'],['ق','غ'],['ث','س']],p=rnd(P),t=rnd(p);set(`${back}<h2>حروف مشابه 👂</h2><div class="card">گوش بده؛ کدام حرف را شنیدی؟</div><button class="btn g" style="width:100%" onclick="speak('${t}َ',.5)">🔊 بشنو</button><div class="opts" style="grid-template-columns:1fr 1fr">${shuf(p).map(x=>`<button class="opt ar" onclick="if(${x==t}){good();mis('listen');go('sim')}else bad('${t}')">${x}</button>`).join('')}</div><p>صدا با تلاوت قاری پخش می‌شود؛ با صدای مربی هم تمرین کنید.</p>`);setTimeout(()=>speak(t+'َ',.5),300)},
 breath(){set(`${back}<h2>نفس‌شمار 🫁</h2><p>🫁 یعنی کمی نفس بگیر. 🛑 یعنی پایان آیه و وقف.</p>${VS.map(v=>{const w=words(v.t),h=Math.ceil(w.length/2);return `<div class="card ar" style="text-align:center">${w.map((x,k)=>x+(w.length>=4&&k==h-1?' 🫁':'')).join(' ')} 🛑</div>`}).join('')}<p>جای نفس را برای کودک ساده کرده‌ایم؛ با مربی تطبیق دهید.</p>`)},
 tad(i=0){const Q=['تو کجا این رفتار را دیده‌ای؟','اگر این آیه را به دوستت بگویی، چه می‌گویی؟','این آیه چه حس خوبی به تو می‌دهد؟'],A=['امروز به یک نفر لبخند بزن 😊','امروز به خانواده کمک کوچکی بکن 🤝','امروز یک بار «ممنون» بگو 💛'],k=today()+i,n=((S.notes||{})[i]||'').replace(/</g,'&lt;');set(`${back}<h2>کارت تدبر 💭</h2>${tabs('tad',i)}<div class="card ar" style="text-align:center">${VS[i].t}<div style="font-family:Vazirmatn;font-size:1rem">${VS[i].f}</div></div><div class="card">❓ ${Q[i%3]}<br>🎁 عمل امروز: ${A[i%3]}<br><label><input type="checkbox" ${(S.tick||{})[k]?'checked':''} onchange="(S.tick=S.tick||{})['${k}']=this.checked;if(this.checked)good();save()"> انجام دادم ✅</label></div><div class="card"><b>دفتر تحقیق</b><textarea rows="3" onchange="(S.notes=S.notes||{})[${i}]=this.value;save()">${n}</textarea><button class="btn g" style="margin-top:8px" onclick="rec('note:${i}',this)">🎙️ یادداشت صوتی</button> <button class="btn s" onclick="play('note:${i}')">▶️</button></div>`)},
 find(w){const nm=t=>t.replace(/[\u064B-\u0655\u0670\u0640]/g,'').replace(/[ٱإأآ]/g,'ا'),all=[...new Set(VS.flatMap(v=>words(v.t)).map(nm))];set(`${back}<h2>کلمه‌یاب 🔎</h2><div class="card ar" style="text-align:center">${all.map(x=>`<span class="word ${x==w?'on':''}" onclick="go('find','${x}')">${x}</span>`).join('')}</div>${w?`<h2>آیه‌هایی با «${w}»</h2>`+VS.filter(v=>words(v.t).some(x=>nm(x)==w)).map(v=>`<div class="card ar" style="text-align:center">${v.t}<div style="font-family:Vazirmatn;font-size:1rem">سوره‌ی ${v.s}</div></div>`).join(''):'<p>یک کلمه را انتخاب کن.</p>'}`)},
