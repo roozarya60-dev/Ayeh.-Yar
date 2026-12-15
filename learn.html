@@ -65,7 +65,7 @@ select{width:100%;font:600 1rem Vazirmatn;padding:11px 12px;border-radius:14px;b
 let SUR=[];
 const FA='۰۱۲۳۴۵۶۷۸۹';
 const fa=n=>String(n).replace(/\d/g,d=>FA[+d]);
-const QARIS=[['alafasy','Alafasy_128kbps'],['sudais','Abdurrahmaan_As-Sudais_192kbps'],['shatri','Abu Bakr Ash-Shaatree_128kbps'],['husary','Husary_128kbps'],['minshawi','Minshawy_Murattal_128kbps'],['basit','AbdulSamad_64kbps_QuranExplorer.Com'],['maher','MaherAlMuaiqly128kbps'],['ghamadi','Ghamadi_40kbps']];
+const QARIS=[['alafasy','Alafasy_128kbps'],['sudais','Abdurrahmaan_As-Sudais_192kbps'],['shatri','Abu%20Bakr%20Ash-Shaatree_128kbps'],['husary','Husary_128kbps'],['minshawi','Minshawy_Murattal_128kbps'],['basit','Abdul_Basit_Murattal_192kbps'],['maher','MaherAlMuaiqly128kbps'],['ghamadi','Ghamadi_40kbps']];
 function qariDir(){let id='alafasy';try{id=localStorage.getItem('ayp-qari')||'alafasy'}catch(e){}const f=QARIS.find(q=>q[0]===id);return f?f[1]:'Alafasy_128kbps'}
 const pad3=n=>('00'+n).slice(-3);
 let audio=null,playingBtn=null,watchdog=0;
@@ -86,6 +86,8 @@ function qariUrls(s,a){
   const g=gAyah(s,a);
   add('https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+g+'.mp3');
   add('https://cdn.islamic.network/quran/audio/128/ar.abdurrahmaansudais/'+g+'.mp3');
+  add('https://everyayah.com/data/Husary_Muallim_128kbps/'+pad+'.mp3');
+  add('https://cdn.islamic.network/quran/audio/128/ar.husary/'+g+'.mp3');
   return out;
 }
 function playAyah(s,a,btn){
@@ -230,7 +232,7 @@ async function loadSurah(n){
   const bism=(n!==1&&n!==9)?'<div class="ar" style="text-align:center;opacity:.85">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':'';
   box.innerHTML='<h2 style="margin:14px 4px 4px">سورهٔ '+s[1]+'</h2>'+bism+data.ar.map(function(t,i){
     const a=i+1;
-    return '<div class="ayah"><div><span class="num">'+fa(a)+'</span><span class="ar" style="display:inline">'+t+'</span></div>'
+    return '<div class="ayah" data-s="'+n+'" data-a="'+a+'"><div><span class="num">'+fa(a)+'</span><span class="ar" style="display:inline">'+t+'</span></div>'
       +'<div class="fa">'+(data.tr[i]||'')+'</div>'
       +'<div class="acts"><button class="btn2" onclick="playAyah('+n+','+a+',this)">▶ تلاوت</button>'
       +'<button class="btn2" onclick="showTaf('+n+','+a+')">📖 تفسیر</button></div>'
@@ -276,5 +278,5 @@ async function loadSurahs(){
 renderRules();
 loadSurahs();
 </script>
-<script src="./ay-more.js?v=5"></script>
+<script src="./ay-more.js?v=6"></script>
 </body></html>

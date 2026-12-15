@@ -16,8 +16,8 @@
     clearTimeout(toastEl._h); toastEl._h = setTimeout(function () { toastEl.classList.remove('on'); }, 3400);
   }
 
-  var QD = ['Alafasy_128kbps', 'Abdurrahmaan_As-Sudais_192kbps', 'Abu Bakr Ash-Shaatree_128kbps', 'Husary_128kbps',
-    'Minshawy_Murattal_128kbps', 'AbdulSamad_64kbps_QuranExplorer.Com', 'MaherAlMuaiqly128kbps', 'Ghamadi_40kbps'];
+  var QD = ['Alafasy_128kbps', 'Abdurrahmaan_As-Sudais_192kbps', 'Abu%20Bakr%20Ash-Shaatree_128kbps', 'Husary_128kbps',
+    'Minshawy_Murattal_128kbps', 'Abdul_Basit_Murattal_192kbps', 'MaherAlMuaiqly128kbps', 'Ghamadi_40kbps'];
   var SURAH_FA = [];
   function qariDir() {
     if (window.AyPlus && window.AyPlus.qariDir) {
@@ -209,59 +209,47 @@
     paintStars();
   }
 
-  /* --- پخش صدا با موتور گوشی --- */
-  var spk = window.speechSynthesis;
-  function pickVoice(pre) {
-    var vs = (spk && spk.getVoices && spk.getVoices()) || [], i;
-    pre = String(pre || '').toLowerCase();
-    for (i = 0; i < vs.length; i++) if (String(vs[i].lang || '').toLowerCase().indexOf(pre) === 0) return vs[i];
-    for (i = 0; i < vs.length; i++) if (/^(ar|fa)/i.test(String(vs[i].lang || ''))) return vs[i];
-    return null;
-  }
-  function chunkText(t) {
-    var parts = String(t || '').match(/[^.!?؟،؛:\n]+[.!?؟،؛:]?/g) || [], out = [], cur = '';
-    for (var i = 0; i < parts.length; i++) {
-      if (cur.length + parts[i].length > 165 && cur) { out.push(cur); cur = ''; }
-      cur += parts[i];
-    }
-    if (cur.trim()) out.push(cur);
+  /* --- پخش صدا: فقط تلاوت واقعی قاری؛ هیچ صدای ماشینی (TTS) پخش نمی‌شود --- */
+  var AYC = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+  var tafAudio = new Audio();
+  tafAudio.preload = 'auto';
+  function stopTaf() { try { tafAudio.pause(); } catch (e) {} }
+  function globalAyah(sn, an) { var n = 0; for (var i = 0; i < sn - 1; i++) n += AYC[i] || 0; return n + an; }
+  function tafUrls(sn, an) {
+    var out = [], pad = pad3(sn) + pad3(an);
+    function add(u) { if (u && out.indexOf(u) < 0) out.push(u); }
+    try { add('https://everyayah.com/data/' + qariDir() + '/' + pad + '.mp3'); } catch (e) {}
+    add('https://everyayah.com/data/Alafasy_128kbps/' + pad + '.mp3');
+    add('https://everyayah.com/data/Husary_128kbps/' + pad + '.mp3');
+    add('https://everyayah.com/data/Husary_Muallim_128kbps/' + pad + '.mp3');
+    add('https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + globalAyah(sn, an) + '.mp3');
+    add('https://cdn.islamic.network/quran/audio/128/ar.husary/' + globalAyah(sn, an) + '.mp3');
     return out;
   }
-  function speakAll(list, idx, voice, lang, rate) {
-    if (idx >= list.length || !spk) return;
-    var u = new SpeechSynthesisUtterance(list[idx]);
-    u.lang = voice ? voice.lang : lang;
-    if (voice) u.voice = voice;
-    u.rate = rate;
-    u.onend = function () { setTimeout(function () { speakAll(list, idx + 1, voice, lang, rate); }, 60); };
-    u.onerror = function () { setTimeout(function () { speakAll(list, idx + 1, voice, lang, rate); }, 60); };
-    try { spk.speak(u); } catch (e) {}
-  }
-  function speakFa(text, lang) {
-    if (!spk) { toast('این مرورگر صدا ندارد.'); return; }
-    var txt = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!txt) return;
-    try { spk.cancel(); } catch (e) {}
-    var want = lang || 'fa-IR';
-    var pre = want.toLowerCase().split('-')[0];
-    var list = chunkText(txt);
-    var done = false;
-    function go() {
-      if (done) return;
-      done = true;
-      var voice = pickVoice(pre);
-      try { spk.resume(); } catch (e) {}
-      speakAll(list, 0, voice, want, pre === 'ar' ? 0.85 : 0.95);
+  function playTaf(urls, onDone) {
+    stopTaf();
+    var list = (urls || []).slice(), i = 0, stopped = false;
+    function done() { if (!stopped) { stopped = true; if (onDone) onDone(); } }
+    function step() {
+      if (stopped) return;
+      if (i >= list.length) { done(); return; }
+      var u = list[i++], started = false, wd = 0;
+      tafAudio.onplaying = function () { started = true; clearTimeout(wd); };
+      tafAudio.onended = function () { done(); };
+      tafAudio.onerror = function () { step(); };
+      clearTimeout(wd);
+      wd = setTimeout(function () { if (!started) step(); }, 9000);
+      try { tafAudio.src = u; } catch (e) { step(); return; }
+      var p = tafAudio.play();
+      if (p && p.catch) p.catch(function () { step(); });
     }
-    var voices = (spk.getVoices && spk.getVoices()) || [];
-    if (voices.length) { go(); return; }
-    try {
-      spk.addEventListener('voiceschanged', function once() {
-        try { spk.removeEventListener('voiceschanged', once); } catch (e) {}
-        go();
-      });
-    } catch (e) {}
-    setTimeout(go, 700);
+    if (!list.length) { done(); return; }
+    step();
+  }
+  /* متن فارسی با صدای ماشینی خوانده نمی‌شود؛ به‌جای آن تلاوت واقعی همان آیه پخش می‌شود */
+  function speakFa() {
+    toast('خواندن ماشینی متن حذف شد؛ برای شنیدن، تلاوت واقعی آیه پخش می‌شود.');
+    if (window.AyPlus && window.AyPlus.playSurah && S.surah) window.AyPlus.playSurah(S.surah);
   }
 
   /* --- رفتن به یک آیه --- */
@@ -454,7 +442,8 @@
     if (t && t.id === 'aypSearch') searchHits();
   }, true);
 
-  /* --- تفسیر صوتی در صفحهٔ تجوید و تفسیر --- */
+  /* --- تفسیر صوتی در صفحهٔ تجوید و تفسیر ---
+     دکمهٔ صوتی هر آیه، تلاوت واقعی قاری را پخش می‌کند (بدون هیچ صدای ماشینی). */
   function learnAudio() {
     if (!/learn(\.html)?$/.test(location.pathname)) return;
     var acts = document.querySelectorAll('#alist .ayah .acts');
@@ -463,46 +452,19 @@
       if (a.dataset.aymw) continue;
       a.dataset.aymw = '1';
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn2 aymw-listen'; b.textContent = '🔊 تفسیر صوتی';
+      b.type = 'button'; b.className = 'btn2 aymw-listen'; b.textContent = '🔊 تلاوت آیه';
       b.onclick = function () {
         var ay = this.closest('.ayah');
         if (!ay) return;
-        var faTxt = (ay.querySelector('.fa') || {}).textContent || '';
-        var tafEl = ay.querySelector('.taf');
-        var tafTxt = tafEl && tafEl.classList.contains('on') && tafEl.dataset.full ? tafEl.textContent : '';
-        if (spk && spk.speaking) { spk.cancel(); this.textContent = '🔊 تفسیر صوتی'; return; }
-        this.textContent = '⏹ توقف';
+        var sn = +ay.dataset.s || 0, an = +ay.dataset.a || 0;
+        if (!sn || !an) return;
         var self = this;
-        speakFa((faTxt + ' . ' + (tafTxt || '')).trim());
-        var t = setInterval(function () {
-          if (!spk || !spk.speaking) { clearInterval(t); self.textContent = '🔊 تفسیر صوتی'; }
-        }, 700);
+        if (this.dataset.playing) { stopTaf(); delete this.dataset.playing; this.textContent = '🔊 تلاوت آیه'; return; }
+        this.dataset.playing = '1';
+        this.textContent = '⏹ توقف';
+        playTaf(tafUrls(sn, an), function () { delete self.dataset.playing; self.textContent = '🔊 تلاوت آیه'; });
       };
       a.appendChild(b);
-    }
-    var rows = document.querySelectorAll('#alist .ayah');
-    for (var k = 0; k < rows.length; k++) {
-      var tb = rows[k];
-      if (tb.dataset.aymw2) continue;
-      tb.dataset.aymw2 = '1';
-      var t2 = tb.querySelector('.taf');
-      if (!t2) continue;
-      var bb = document.createElement('button');
-      bb.type = 'button'; bb.className = 'btn2 aymw-listen2'; bb.textContent = '🔊 تفسیر را بخوان';
-      bb.style.display = 'none';
-      bb.onclick = function () {
-        var el = this.parentNode;
-        var txt = (el.textContent || '').replace('🔊 تفسیر را بخوان', '').trim();
-        if (spk && spk.speaking) { spk.cancel(); return; }
-        speakFa(txt);
-      };
-      t2.appendChild(bb);
-      (function (el, btn) {
-        var obs = new MutationObserver(function () {
-          if (el.classList.contains('on') && el.dataset.full) btn.style.display = 'inline-flex';
-        });
-        obs.observe(el, { attributes: true, childList: true, subtree: true });
-      })(t2, bb);
     }
   }
 

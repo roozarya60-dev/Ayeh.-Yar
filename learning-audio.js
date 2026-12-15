@@ -2,7 +2,9 @@
    ترتیب انتخاب صدا: عربی → فارسی → هیچ (با زبان پیش‌فرض).
    برای استفاده تجاری فقط ضبط‌های مربی را اضافه کنید که حق انتشارشان را دارید. */
 (() => {
-  const engine = window.speechSynthesis;
+  /* هیچ صدای ماشینی پخش نمی‌شود: موتور TTS مرورگر غیرفعال شده است.
+     همهٔ صداها از کلیپ‌های واقعی قاری (letters/qari) و تلاوت واقعی می‌آیند. */
+  const engine = { getVoices: function () { return []; }, speaking: false, pending: false, speak: function () {}, cancel: function () {} };
   const clips = window.LEARNING_CLIPS || {};
   let active, hide;
 
@@ -82,29 +84,11 @@
         return;
       }
 
-      if (!engine || !window.SpeechSynthesisUtterance) {
-        finish('این مرورگر صدا را پخش نمی‌کند.', true);
+      if (true) {
+        finish('این بخش فقط با کلیپ واقعی قاری صدا دارد.', true);
         return;
       }
 
-      const u = new SpeechSynthesisUtterance(clean);
-      const voice = pickVoice();
-      if (voice) {
-        u.voice = voice;
-        u.lang = voice.lang;
-      } else {
-        u.lang = 'ar-SA';
-      }
-      cancelPlayback = () => { if (engine.speaking || engine.pending) engine.cancel(); };
-      u.rate = Math.min(1.2, Math.max(0.5, rate));
-      u.onstart = begin;
-      u.onend = () => finish(null, !!started);
-      u.onerror = () => finish(null, false);
-      try {
-        engine.speak(u);
-      } catch {
-        finish(null, false);
-      }
     });
   }
 

@@ -6,10 +6,10 @@
   var QARIS = [
     { id: 'alafasy',  name: 'مشاری العفاسی',        dir: 'Alafasy_128kbps' },
     { id: 'sudais',   name: 'عبدالرحمن السدیس',      dir: 'Abdurrahmaan_As-Sudais_192kbps' },
-    { id: 'shatri',   name: 'أبوبکر الشاطری',        dir: 'Abu Bakr Ash-Shaatree_128kbps' },
+    { id: 'shatri',   name: 'أبوبکر الشاطری',        dir: 'Abu%20Bakr%20Ash-Shaatree_128kbps' },
     { id: 'husary',   name: 'محمود خلیل الحصری',    dir: 'Husary_128kbps' },
     { id: 'minshawi', name: 'محمد صدیق المنشاوی',   dir: 'Minshawy_Murattal_128kbps' },
-    { id: 'basit',    name: 'عبدالباسط عبدالصمد',   dir: 'AbdulSamad_64kbps_QuranExplorer.Com' },
+    { id: 'basit',    name: 'عبدالباسط عبدالصمد',   dir: 'Abdul_Basit_Murattal_192kbps' },
     { id: 'maher',    name: 'ماهر المعیقلی',        dir: 'MaherAlMuaiqly128kbps' },
     { id: 'ghamadi',  name: 'سعد الغامدی',          dir: 'Ghamadi_40kbps' }
   ];
